@@ -955,6 +955,9 @@
 
 # A season scan repairs displaced intro chapters and duplicate online timings.
 ./internal/intromarkers TestReconcileRecapOffsetIntrosPostgres
+./internal/intromarkers TestCorrectDisplacedIntroOnEachComparedVersion
+./internal/intromarkers TestChapterFallbackAfterProbePostgres
+./internal/intromarkers TestChapterCopyAfterSourceCorrectionPostgres
 
 # Credits tail failures replace legacy metadata verdicts and back off.
 ./internal/intromarkers TestMovieTailFailureReplacesMetadataUnusableRowPostgres
@@ -1435,6 +1438,7 @@
 ./internal/api/handlers TestLearnedLimitMarksOnlyAStartItLoweredDB
 ./internal/api/handlers TestLearnedLimitMarksOnlyAReplanItLoweredDB
 ./internal/api/handlers TestConnectionReadingsDB
+./internal/api/handlers TestAutoKeepsPlayableAudioAfterConnectionReadingDB
 ./internal/api/handlers TestAdminPeerNamesQueryCountDB
 ./internal/api/handlers TestDirectStartPassesUseMediaHostKeyDB
 ./internal/api/handlers TestDirectStartClearRemovesTheServingConnectionsLimitDB
@@ -1706,6 +1710,7 @@
 ./internal/backup TestCarryMatchesAProfileWithinItsAccountDB
 ./internal/backup TestFullRestoreCarriesCredentialsOnlyOntoTheSameAccountDB
 ./internal/backup TestServerCollectionAuthorityDB
+./internal/backup TestCarrySmartRulesOnASchemaWithoutRuleFunctionsDB
 ./internal/backup TestFullRestoreKeepsTheLiveAccountIDSequenceDB
 ./internal/backup TestFullRestoreLeavingOutCredentialsKeepsTheLiveAccountIDSequenceDB
 ./internal/backup TestFullRestoreOfAnotherDeploymentKeepsItsAccountIDSequenceDB
@@ -1820,6 +1825,7 @@
 ./internal/database TestStartupMigrationsSerializeServersDB
 ./internal/database TestStartupMigrationsStopWhenALockSessionEndsDB
 ./cmd/silo TestBeforeMigrateBackupOnAnOldSchemaDB
+./cmd/silo TestFrontendRequiresRuleFunctionsDB
 ./internal/backup TestBeforeUpgradeFailsClosedOrSkipsDB
 ./internal/backup TestBeforeUpgradeWaitsForANightlyBackupDB
 ./internal/backup TestBeforeUpgradeDestinationsDB
