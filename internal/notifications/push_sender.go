@@ -273,7 +273,7 @@ func (s *pushSender) processAttempt(ctx context.Context, attempt PushDeliveryAtt
 				return nil
 			}
 			if !ok {
-				return s.finalize(ctx, attempt, PushOutcomeFailed, "preferences_disabled", "push disabled by profile", nil, "", nil)
+				return s.finalize(ctx, attempt, PushOutcomeFailed, pushSendResult{UpstreamReason: "preferences_disabled", Message: "push disabled by profile"}, nil)
 			}
 		}
 
