@@ -74,9 +74,19 @@ func seedProfileAdminDefaults(ctx context.Context, exec preferenceSettingsExecut
 			continue
 		}
 		id := userstore.SettingIdentity{Key: key, Scope: settingscontract.ScopeProfile, ProfileID: profileID}
-		if _, err := upsertSettingValue(ctx, exec, userID, id, raw); err != nil {
+		// The seed resolves against the same administrator defaults, so the
+		// effective value does not change and no owner edit is recorded.
+		if _, err := upsertSettingValue(ctx, exec, userID, seededAdminDefaults(defaults), id, raw); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// seededAdminDefaults serves the administrator defaults already read for a
+// seed as settingsresolve.ServerSettings. A missing key reads as unset.
+type seededAdminDefaults map[string]json.RawMessage
+
+func (d seededAdminDefaults) Get(_ context.Context, key string) (string, error) {
+	return string(d[key]), nil
 }
