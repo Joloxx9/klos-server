@@ -13,12 +13,7 @@ import { useT, type Translate } from "@/i18n";
 import { formatRelativeTime } from "@/lib/date";
 import { formatLanguage } from "@/lib/languageNames";
 import { formatTaskProgress } from "@/lib/taskProgress";
-import {
-  languagePair,
-  titleLine,
-  useSubtitleAiJobsText,
-  type SubtitleAiJobsText,
-} from "@/lib/subtitleAiJobsText";
+import { useSubtitleAiJobsText, type SubtitleAiJobsText } from "@/lib/subtitleAiJobsText";
 import { cn } from "@/lib/utils";
 
 // Fork-only: the "AI subtitles" group on the admin Tasks page. Shows what AI
@@ -38,6 +33,20 @@ function kindLabel(tx: SubtitleAiJobsText, kind: string): string {
     default:
       return kind;
   }
+}
+
+function languagePair(job: AdminSubtitleAIJob): string {
+  const source = formatLanguage(job.source_language);
+  const target = formatLanguage(job.target_language);
+  if (source && target) return `${source} → ${target}`;
+  return target || source;
+}
+
+function titleLine(tx: SubtitleAiJobsText, job: AdminSubtitleAIJob): string {
+  const title = job.title || tx("Unknown title");
+  if (job.season_number == null || job.episode_number == null) return title;
+  const code = `S${String(job.season_number).padStart(2, "0")}E${String(job.episode_number).padStart(2, "0")}`;
+  return job.episode_title ? `${title} · ${code} · ${job.episode_title}` : `${title} · ${code}`;
 }
 
 function formatDuration(t: Translate, ms: number): string {

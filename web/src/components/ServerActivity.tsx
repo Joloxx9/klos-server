@@ -15,11 +15,6 @@ import { useTasksIncludingHidden } from "@/hooks/queries/admin/tasks";
 import { useActiveScans } from "@/hooks/queries/admin/scans";
 import { useAdminLibraries } from "@/hooks/queries/admin/libraries";
 import { useAdminDownloadPreparations } from "@/hooks/queries/admin/downloadPreparations";
-import {
-  useAdminSubtitleAIOverview,
-  type AdminSubtitleAIJob,
-} from "@/hooks/queries/admin/subtitleAiJobs";
-import { languagePair, titleLine, useSubtitleAiJobsText } from "@/lib/subtitleAiJobsText";
 import type { AdminDownloadPreparation } from "@/api/v2/adminDownloadPreparations";
 import {
   useRealtimeEvents,
@@ -59,7 +54,6 @@ const MAX_ACTIVITY_SCAN_ROWS = 25;
 const MAX_BADGE_COUNT = 99;
 const ACTIVE_SCAN_SNAPSHOT_LIMIT = 500;
 const MAX_ACTIVITY_PREPARATION_ROWS = 3;
-const MAX_ACTIVITY_SUBTITLE_AI_ROWS = 3;
 // Joins a scan's mode and its path, which is data.
 const DETAIL_SEPARATOR = " · ";
 export const PREPARATIONS_HREF = "/admin/downloads?tab=preparation";
@@ -83,10 +77,6 @@ function useServerActivityData() {
   // the section is hidden rather than showing an error.
   const { data: preparations } = useAdminDownloadPreparations();
   const { connectionState } = useRealtimeEvents();
-  // Fork-only: AI subtitle jobs. Undefined when subtitle AI is not configured
-  // (the read answers 503); the section is hidden then.
-  const { data: subtitleAI } = useAdminSubtitleAIOverview();
-  const subtitleAIJobs = subtitleAI?.active ?? [];
 
   const activeScans = useMemo(
     () => (scans ?? []).filter((s) => s.status === "accepted" || s.status === "running"),
@@ -113,11 +103,7 @@ function useServerActivityData() {
   const activePreparations = activePreparationCount(preparationCounts);
 
   const totalActive =
-    sessions.length +
-    runningTasks.length +
-    activeScans.length +
-    activePreparations +
-    subtitleAIJobs.length;
+    sessions.length + runningTasks.length + activeScans.length + activePreparations;
 
   const libraryName = (id: number) =>
     libraries.find((l) => l.id === id)?.name ??
@@ -135,8 +121,6 @@ function useServerActivityData() {
     preparationCounts,
     runningPreparations,
     activePreparations,
-    subtitleAIAvailable: subtitleAI !== undefined,
-    subtitleAIJobs,
   };
 }
 
@@ -210,10 +194,7 @@ function ServerActivityContent({
     preparationCounts,
     runningPreparations,
     activePreparations,
-    subtitleAIAvailable,
-    subtitleAIJobs,
   } = data;
-  const tx = useSubtitleAiJobsText();
   const showConnectionProblem = useDelayedConnectionProblem(connectionState);
   const visibleActiveScans = activeScans.slice(0, MAX_ACTIVITY_SCAN_ROWS);
   const hiddenActiveScanCount = activeScans.length - visibleActiveScans.length;
@@ -329,36 +310,6 @@ function ServerActivityContent({
                     <EmptyRow>{t("web.admin.common.serverActivity.noTasks")}</EmptyRow>
                   )}
                 </ActivitySection>
-
-                {subtitleAIAvailable && (
-                  <ActivitySection
-                    title={tx("AI subtitles")}
-                    count={subtitleAIJobs.length}
-                    href="/admin/tasks"
-                    onNavigate={() => setOpen(false)}
-                  >
-                    {subtitleAIJobs.length > 0 ? (
-                      <div className="space-y-2">
-                        {subtitleAIJobs.slice(0, MAX_ACTIVITY_SUBTITLE_AI_ROWS).map((job) => (
-                          <SubtitleAIJobRow
-                            key={job.id}
-                            job={job}
-                            onNavigate={() => setOpen(false)}
-                          />
-                        ))}
-                        {subtitleAIJobs.length > MAX_ACTIVITY_SUBTITLE_AI_ROWS && (
-                          <div className="text-muted-foreground border-t border-[color-mix(in_srgb,var(--border)_35%,transparent)] pt-1.5 text-[0.6875rem]">
-                            {tx("+{count} more", {
-                              count: subtitleAIJobs.length - MAX_ACTIVITY_SUBTITLE_AI_ROWS,
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <EmptyRow>{tx("Nothing is being translated right now.")}</EmptyRow>
-                    )}
-                  </ActivitySection>
-                )}
 
                 {/* Scans */}
                 <ActivitySection
@@ -529,52 +480,6 @@ function TaskRow({ task, onNavigate }: { task: TaskInfo; onNavigate: () => void 
           />
         </div>
       )}
-    </div>
-  );
-}
-
-// Fork-only: one running or queued AI subtitle job.
-function SubtitleAIJobRow({
-  job,
-  onNavigate,
-}: {
-  job: AdminSubtitleAIJob;
-  onNavigate: () => void;
-}) {
-  const t = useT();
-  const tx = useSubtitleAiJobsText();
-  const percent = Math.min(100, Math.max(0, job.progress * 100));
-  const waiting = job.status === "pending";
-  return (
-    <div className="space-y-1">
-      <div className="flex items-center justify-between">
-        <Link
-          to="/admin/tasks"
-          onClick={onNavigate}
-          className="hover:text-primary truncate text-[0.75rem] font-medium transition-colors hover:underline"
-        >
-          {titleLine(tx, job)}
-        </Link>
-        {percent > 0 ? (
-          <span className="text-muted-foreground ms-2 shrink-0 text-[0.625rem] font-semibold tabular-nums">
-            {t("web.admin.common.serverActivity.percent", { percent: Math.floor(percent) })}
-          </span>
-        ) : (
-          <span className="text-primary ms-2 flex shrink-0 items-center gap-1 text-[0.625rem] font-semibold">
-            <Loader className="h-3 w-3 animate-spin" aria-hidden="true" />
-            {waiting ? tx("Queued") : tx("Running")}
-          </span>
-        )}
-      </div>
-      {percent > 0 && (
-        <div className="bg-muted h-1.5 overflow-hidden rounded-full">
-          <div
-            className="bg-primary h-full rounded-full transition-[width] duration-300 ease-out"
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-      )}
-      <div className="text-muted-foreground truncate text-[0.625rem]">{languagePair(job)}</div>
     </div>
   );
 }

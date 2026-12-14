@@ -1,6 +1,4 @@
-import type { AdminSubtitleAIJob } from "@/hooks/queries/admin/subtitleAiJobs";
 import { useAppLanguage } from "@/i18n/hooks";
-import { formatLanguage } from "@/lib/languageNames";
 
 // Fork-only AI subtitle job screens are not in the shared translation
 // catalog, so their Polish text lives here, keyed by the English source.
@@ -38,7 +36,6 @@ const polish: Record<string, string> = {
   "took {duration}": "trwało {duration}",
   "Show all ({count})": "Pokaż wszystkie ({count})",
   "Show less": "Pokaż mniej",
-  "+{count} more": "i jeszcze {count}",
   "Loading subtitle": "Wczytywanie napisów",
   "Preparing audio": "Przygotowanie dźwięku",
   Transcribing: "Transkrypcja",
@@ -62,18 +59,4 @@ export function useSubtitleAiJobsText(): SubtitleAiJobsText {
     }
     return text;
   };
-}
-
-export function languagePair(job: AdminSubtitleAIJob): string {
-  const source = formatLanguage(job.source_language);
-  const target = formatLanguage(job.target_language);
-  if (source && target) return `${source} → ${target}`;
-  return target || source;
-}
-
-export function titleLine(tx: SubtitleAiJobsText, job: AdminSubtitleAIJob): string {
-  const title = job.title || tx("Unknown title");
-  if (job.season_number == null || job.episode_number == null) return title;
-  const code = `S${String(job.season_number).padStart(2, "0")}E${String(job.episode_number).padStart(2, "0")}`;
-  return job.episode_title ? `${title} · ${code} · ${job.episode_title}` : `${title} · ${code}`;
 }
