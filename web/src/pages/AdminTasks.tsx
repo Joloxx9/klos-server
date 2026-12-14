@@ -7,7 +7,6 @@ import { PageHeader } from "@/components/page/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TaskStatusBadge } from "@/components/admin/TaskStatusBadge";
-import AdminSubtitleAIJobs from "@/components/admin/subtitles/AdminSubtitleAIJobs";
 import {
   useTasks,
   useRunTask,
@@ -398,8 +397,6 @@ export default function AdminTasks() {
           </div>
         </div>
       ))}
-
-      <AdminSubtitleAIJobs />
     </div>
   );
 }

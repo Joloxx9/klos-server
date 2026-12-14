@@ -354,7 +354,6 @@ export const v2Operations = {
   "GET /api/v2/admin/subtitle-providers": "listAdminSubtitleProviders",
   "GET /api/v2/admin/subtitle-providers/{provider}": "getAdminSubtitleProviderConfiguration",
   "GET /api/v2/admin/subtitles": "listAdminStoredSubtitles",
-  "GET /api/v2/admin/subtitles/ai/jobs": "getAdminSubtitleAIOverview",
   "GET /api/v2/admin/subtitles/{id}": "getAdminSubtitleMetadata",
   "GET /api/v2/admin/subtitles/{id}/download": "downloadAdminStoredSubtitle",
   "GET /api/v2/admin/system/build": "getAdminBuildInfo",

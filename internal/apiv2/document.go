@@ -547,7 +547,6 @@ func declaresBody(t reflect.Type) bool {
 // describe the same operations.
 func registerAll(reg *Registry) {
 	registerSubtitleAIReads(reg)
-	registerSubtitleAIAdmin(reg)
 	registerWatchTogetherSuggestions(reg)
 	registerWatchTogetherSuggestionDelete(reg)
 	registerWatchTogetherSuggestionCreate(reg)

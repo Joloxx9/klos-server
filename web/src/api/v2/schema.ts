@@ -6458,23 +6458,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v2/admin/subtitles/ai/jobs": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** List active and recent AI subtitle jobs across the server, with counts. */
-    get: operations["getAdminSubtitleAIOverview"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/v2/admin/system/build": {
     parameters: {
       query?: never;
@@ -28694,78 +28677,6 @@ export interface components {
       /** Format: int64 */
       uploads: number;
     };
-    AdminSubtitleAIJob: {
-      /** @description Movie or series content ID; empty when unknown */
-      content_id: string;
-      /**
-       * Format: date-time
-       * @description RFC 3339 instant in UTC with millisecond precision
-       */
-      created_at: string;
-      engine: string;
-      /**
-       * Format: int64
-       * @description Episode number for episode files
-       */
-      episode_number?: number;
-      /** @description Episode title; empty for movies */
-      episode_title: string;
-      /** @description Stored failure text, shown to administrators only */
-      error_detail: string;
-      error_message?: string;
-      /**
-       * @description Opaque identifier
-       * @example 1
-       */
-      id: string;
-      kind: string;
-      /**
-       * @description Opaque identifier
-       * @example 1
-       */
-      media_file_id: string;
-      model: string;
-      /** Format: double */
-      progress: number;
-      progress_message: string;
-      /** @description Username of the requesting account; empty when unknown */
-      requested_by: string;
-      /**
-       * @description Opaque identifier
-       * @example 1
-       */
-      result_subtitle_id: string | null;
-      /**
-       * Format: int64
-       * @description Season number for episode files
-       */
-      season_number?: number;
-      /** Format: int64 */
-      source_index: number;
-      /** @description BCP 47 tag of the source language; empty when not given */
-      source_language: string;
-      status: string;
-      /** @description BCP 47 tag to produce; empty for transcribe jobs */
-      target_language: string;
-      /** @description Movie or series title; empty when the file is no longer in the catalog */
-      title: string;
-      /**
-       * Format: date-time
-       * @description RFC 3339 instant in UTC with millisecond precision
-       */
-      updated_at: string;
-    };
-    AdminSubtitleAIOverview: {
-      /** @description Pending and running jobs, oldest first */
-      active: components["schemas"]["AdminSubtitleAIJob"][];
-      all_time: components["schemas"]["SubtitleAIStatusCounts"];
-      /** @description Completed jobs per target language, most used first */
-      languages: components["schemas"]["SubtitleAILanguageCount"][];
-      last_7d: components["schemas"]["SubtitleAIStatusCounts"];
-      last_24h: components["schemas"]["SubtitleAIStatusCounts"];
-      /** @description Most recently finished jobs, newest first */
-      recent: components["schemas"]["AdminSubtitleAIJob"][];
-    };
     AdminSubtitleMetadata: {
       /**
        * Format: date-time
@@ -44417,11 +44328,6 @@ export interface components {
     SubtitleAIJobsOutputBody: {
       jobs: components["schemas"]["SubtitleAIJob"][];
     };
-    SubtitleAILanguageCount: {
-      /** Format: int64 */
-      count: number;
-      language: string;
-    };
     SubtitleAIStatus: {
       /** @description Whether the current principal may use the capability */
       allowed: boolean;
@@ -44434,18 +44340,6 @@ export interface components {
        */
       state: "available" | "disabled" | "not_configured" | "unsupported";
       transcribe_enabled: boolean;
-    };
-    SubtitleAIStatusCounts: {
-      /** Format: int64 */
-      cancelled: number;
-      /** Format: int64 */
-      completed: number;
-      /** Format: int64 */
-      failed: number;
-      /** Format: int64 */
-      pending: number;
-      /** Format: int64 */
-      running: number;
     };
     SubtitleAppearanceDeviceOverride: {
       /**
@@ -105843,112 +105737,6 @@ export interface operations {
       };
       /** @description Not Found */
       404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-      /** @description Unprocessable Entity */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-      /** @description Too Many Requests */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-      /** @description Internal Server Error */
-      500: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-      /** @description Service Unavailable */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-    };
-  };
-  getAdminSubtitleAIOverview: {
-    parameters: {
-      query?: never;
-      header?: {
-        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
-        "X-Profile-Id"?: string;
-        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
-        "X-Profile-Token"?: string;
-      };
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description OK */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["AdminSubtitleAIOverview"];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/problem+json": components["schemas"]["Problem"];
-        };
-      };
-      /** @description Not Acceptable */
-      406: {
         headers: {
           [name: string]: unknown;
         };

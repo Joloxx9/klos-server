@@ -425,20 +425,6 @@ Incremental transcription retries extraction from the beginning only when the
 initial seek produced no audio; a provider failure after audio extraction does
 not restart transcription at another position.
 
-### Administrator AI job overview
-
-`GET /api/v2/admin/subtitles/ai/jobs` (acting admin) returns every pending and
-running AI subtitle job on the server (`active`, oldest first, at most 200), the
-30 most recently finished jobs (`recent`, newest first), status counts for the
-last 24 hours, the last 7 days and all time, and completed jobs per target
-language (top 10). Each job carries the usual job fields plus the movie or
-series `title`, episode `season_number`/`episode_number`/`episode_title`, the
-movie or series `content_id`, the requesting account's `requested_by` username,
-and `error_detail`, the stored failure text that viewers only see through the
-public `error_message`. The admin Tasks page polls it, every 3 seconds while a
-job is active. Stopping a job uses the ordinary cancel operation above. A
-server without subtitle AI answers `503`. This is a fork-only operation.
-
 ## Administrator subtitle metadata edits
 
 `GET /api/v2/admin/subtitles/{id}` returns canonical metadata and a strong `ETag`.
