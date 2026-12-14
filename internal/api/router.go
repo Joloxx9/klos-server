@@ -1737,6 +1737,9 @@ func newChiRouter(deps Dependencies) chi.Router {
 		if deps.FileRepo != nil {
 			playbackHandler.FileVersionFetcher = deps.FileRepo
 		}
+		if deps.FolderRepo != nil {
+			playbackHandler.LibraryFolders = deps.FolderRepo
+		}
 		if subtitleRepo != nil {
 			playbackHandler.SubtitleRepo = subtitleRepo
 		}

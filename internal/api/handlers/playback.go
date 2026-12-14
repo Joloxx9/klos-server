@@ -190,6 +190,11 @@ type transcodeStartResolver func(
 	segmentDuration int,
 ) (float64, error)
 
+// PlaybackLibraryFolders reads the library a played file belongs to.
+type PlaybackLibraryFolders interface {
+	GetByID(ctx context.Context, id int) (*models.MediaFolder, error)
+}
+
 // PlaybackHandler handles playback session HTTP endpoints.
 type PlaybackHandler struct {
 	Connections *connectionstore.Store
@@ -275,7 +280,10 @@ type PlaybackHandler struct {
 	OriginalLangLookup PlaybackOriginalLanguageLookup
 	SettingsRepo       PlaybackSettingsReader     // optional; reads server settings (e.g., allow_4k_transcode)
 	FileVersionFetcher PlaybackFileVersionFetcher // optional; queries sibling file versions for 4K guard
-	ProbeEnsurer       PlaybackProbeEnsurer       // optional; repairs missing probe metadata on demand
+	// LibraryFolders reads a file's library settings; optional. A plain-videos
+	// library plays through a server remux instead of direct play.
+	LibraryFolders PlaybackLibraryFolders
+	ProbeEnsurer   PlaybackProbeEnsurer // optional; repairs missing probe metadata on demand
 	// StreamEnds stores where a transcode found a file's media ends; nil
 	// stores nothing.
 	StreamEnds *playback.StreamEndRecorder

@@ -324,7 +324,8 @@ func (p *candidatePlannerV3) videoCandidates() []candidateV3 {
 	sidecar := []candidateSubtitleV3{candidateSidecarV3}
 	hls := []candidateSubtitleV3{candidateOnDemandRenditionsV3, candidatePipelineRenditionV3, candidateSidecarV3}
 	if !f.mustAdapt && !f.sourceFailsOnClient && f.quality.PreservesSource && f.videoOK && f.audioOK && f.originalAudioOK && f.originalSubtitleOK &&
-		containsFoldV3(request.Capabilities.Containers, source.Container) && deliveryAvailableV3(request, DeliveryClassOriginalHTTPV3) {
+		containsFoldV3(request.Capabilities.Containers, source.Container) && deliveryAvailableV3(request, DeliveryClassOriginalHTTPV3) &&
+		!p.input.OriginalDeliveryDisabled {
 		original := func(video candidateVideoV3, ok bool) {
 			add(candidateV3{route: candidateOriginalV3, video: video}, ok, sidecar...)
 		}

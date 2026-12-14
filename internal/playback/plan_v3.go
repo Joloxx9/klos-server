@@ -123,6 +123,11 @@ type PlannerInputV3 struct {
 	// LocalNetwork reports that the request came from the server's local
 	// network (streamlocation.Local). False is treated as remote.
 	LocalNetwork bool
+	// OriginalDeliveryDisabled withholds original_http for video, so the
+	// file always passes through the server's remux or transcode. Set for a
+	// plain-videos library, whose loosely muxed recordings stall some players
+	// when they read the file as it is.
+	OriginalDeliveryDisabled bool
 }
 
 // SourceExecutionMetadataV3 is the immutable source probe snapshot used to

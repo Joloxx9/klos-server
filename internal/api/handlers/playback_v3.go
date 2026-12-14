@@ -2039,7 +2039,24 @@ func (h *PlaybackHandler) plannerInputWithSubtitlesV3(ctx context.Context, p pla
 		Now:                  time.Now(),
 		AttemptedKeys:        p.attemptedKeys,
 		AdditionalSubtitles:  additional,
+
+		OriginalDeliveryDisabled: h.originalDeliveryDisabledV3(ctx, file),
 	}
+}
+
+// originalDeliveryDisabledV3 reports whether file's library withholds direct
+// play. A plain-videos library does: its recordings are often loosely muxed,
+// and Android's player stalls on them while a server remux plays through. A
+// failed lookup keeps direct play, as before the setting existed.
+func (h *PlaybackHandler) originalDeliveryDisabledV3(ctx context.Context, file *models.MediaFile) bool {
+	if h.LibraryFolders == nil || file == nil || file.MediaFolderID <= 0 {
+		return false
+	}
+	folder, err := h.LibraryFolders.GetByID(ctx, file.MediaFolderID)
+	if err != nil || folder == nil {
+		return false
+	}
+	return folder.PlainVideos
 }
 
 // startPassV3 is one planning pass of a start under one connection key: the
