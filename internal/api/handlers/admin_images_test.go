@@ -91,6 +91,10 @@ func (f *imageServiceFake) FetchSeasonImages(_ context.Context, providerIDs map[
 	return f.seasonImages, nil, nil
 }
 
+func (f *imageServiceFake) FetchEpisodeImages(context.Context, map[string]string, string, int, int, int, map[string]string) ([]metadata.RemoteImage, map[string]string, error) {
+	return nil, nil, nil
+}
+
 func (f *imageServiceFake) ApplyItemImage(context.Context, metadata.ApplyItemImageRequest) (*metadata.ApplyItemImageResult, error) {
 	return nil, nil
 }
