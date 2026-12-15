@@ -93,9 +93,11 @@ const (
 	AccessUnratedContentAllow = "allow"
 )
 
-// PlaybackKeyframePlaylistSettingKey serves copy-remux HLS as one complete
-// playlist planned from the source's keyframes, instead of FFmpeg's growing
-// one (#1466). It is off by default until it has been tried across players.
+// PlaybackKeyframePlaylistSettingKey serves copy-remux HLS packaged as fMP4 as
+// one complete playlist planned from the source's keyframes, instead of
+// FFmpeg's growing one (#1466). It is off by default until it has been tried
+// across players. A native MPEG-TS copy, which only Roku players ask for, is
+// always planned (PlaybackConfig.KeyframePlaylistFor).
 const PlaybackKeyframePlaylistSettingKey = "playback.copy_keyframe_playlist"
 
 // The connection speed test's schedule, delivered to clients with the probe
@@ -539,6 +541,7 @@ var adminSettingDefaults = map[string]string{
 	"playback.trickplay_interval_seconds":            "10",
 	"playback.trickplay_workers":                     "1",
 	"playback.trickplay_node_capacity":               "1",
+	settingscontract.NewProfileSubtitlesKey:          "{}",
 	"playback.trickplay_execution":                   "local",
 	ChapterThumbnailSoftwareToneMapSettingKey:        "true",
 	PlaybackTranscodeHardwareToneMapSettingKey:       "true",
@@ -815,6 +818,13 @@ func NormalizeAdminSetting(key, raw string) (string, error) {
 	value := strings.TrimSpace(raw)
 
 	switch key {
+	case settingscontract.NewProfileSubtitlesKey:
+		values, err := settingscontract.NewProfileSubtitles(value)
+		if err != nil {
+			return "", fmt.Errorf("%s: %w", key, err)
+		}
+		encoded, err := json.Marshal(values)
+		return string(encoded), err
 	case DirectConnectionsEnabledSettingKey, DirectConnectionsPortMappingSettingKey, "metadata.cache_images", "playback.transcode_enabled", PlaybackAllowHEVCEncodingSettingKey, PlaybackPreferLowerVersionTranscodeSettingKey,
 		PlaybackKeyframePlaylistSettingKey, PlaybackBandwidthProbeAutomaticSettingKey,
 		ChapterThumbnailSoftwareToneMapSettingKey, PlaybackTranscodeHardwareToneMapSettingKey,

@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"net/http"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/Silo-Server/silo-server/internal/cache"
@@ -23,6 +22,8 @@ import (
 // ImageService defines the image-related methods on MetadataService
 // needed by the admin image handler.
 type ImageService interface {
+	// ImageProviderIDs returns nil only when the lookup failed.
+	ImageProviderIDs(ctx context.Context, item *models.MediaItem, season *models.Season, episode *models.Episode) map[string]string
 	FetchItemImages(ctx context.Context, providerIDs map[string]string, contentType string, language string, folderID int) ([]metadata.RemoteImage, map[string]string, error)
 	FetchSeasonImages(ctx context.Context, providerIDs map[string]string, language string, folderID int, seasonNumber int) ([]metadata.RemoteImage, map[string]string, error)
 	FetchEpisodeImages(ctx context.Context, providerIDs map[string]string, language string, folderID int, seasonNumber, episodeNumber int, episodeIDs map[string]string) ([]metadata.RemoteImage, map[string]string, error)
@@ -48,11 +49,6 @@ type ImageEpisodeLookup interface {
 	GetByID(ctx context.Context, contentID string) (*models.Episode, error)
 }
 
-// ImageProviderIDLookup loads durable IDs attached to the owning media item.
-type ImageProviderIDLookup interface {
-	GetByContentID(ctx context.Context, contentID string) ([]*models.MediaItemProviderID, error)
-}
-
 // ImageURLResolver resolves image URLs for display (plugin-prefixed → HTTP).
 type ImageURLResolver interface {
 	ResolveImageURL(ctx context.Context, path string, variant string) string
@@ -75,7 +71,6 @@ type AdminImageHandler struct {
 	imageSvc      ImageService
 	imageResolver ImageURLResolver
 	detailSvc     artworkPublisher
-	providerIDs   ImageProviderIDLookup
 	EventsHub     *evt.Hub
 	EventBus      cache.EventBus
 }
@@ -89,7 +84,6 @@ func NewAdminImageHandler(
 	imageSvc ImageService,
 	imageResolver ImageURLResolver,
 	detailSvc *catalog.DetailService,
-	providerIDs ImageProviderIDLookup,
 ) *AdminImageHandler {
 	return &AdminImageHandler{
 		items:         items,
@@ -99,7 +93,6 @@ func NewAdminImageHandler(
 		imageSvc:      imageSvc,
 		imageResolver: imageResolver,
 		detailSvc:     detailSvc,
-		providerIDs:   providerIDs,
 	}
 }
 
@@ -250,16 +243,8 @@ func (h *AdminImageHandler) listItemImages(ctx context.Context, contentID string
 		return AdminItemImagesView{}, apiError(http.StatusInternalServerError, "internal_error", "Could not determine library for item")
 	}
 
-	// Seasons and episodes use the owning series' durable provider IDs.
-	var durableIDs []*models.MediaItemProviderID
-	if h.providerIDs != nil {
-		durableIDs, err = h.providerIDs.GetByContentID(ctx, lookupContentID)
-		if err != nil {
-			slog.ErrorContext(ctx, "admin images: load provider IDs failed", "component", "api", "content_id", contentID, "error", err)
-			return AdminItemImagesView{}, apiError(http.StatusInternalServerError, "internal_error", "Failed to load provider IDs")
-		}
-	}
-	providerIDs := buildProviderIDs(resolved.parentItem, durableIDs)
+	// Build provider IDs map from the parent item.
+	providerIDs := h.imageSvc.ImageProviderIDs(ctx, resolved.parentItem, resolved.season, resolved.episode)
 
 	// Determine the language preference. Use the parent item's default
 	// metadata language, or fall back to "en".
@@ -273,20 +258,24 @@ func (h *AdminImageHandler) listItemImages(ctx context.Context, contentID string
 	// Only the movie and series list runs sidecar discovery. Every other list
 	// treats a file:// URL as an ordinary provider choice, as before.
 	withLocal := includeLocal && resolved.season == nil && resolved.episode == nil && offersLocalImages(resolved.parentItem.Type)
-	if resolved.season != nil {
+	switch {
+	case providerIDs == nil && !withLocal:
+		// The child's IDs or numbers may belong to a previous show.
+		// Skip the provider call and keep uploads available below.
+	case resolved.season != nil:
 		images, providerErrors, err = h.imageSvc.FetchSeasonImages(
 			ctx, providerIDs, language, folderID, resolved.season.SeasonNumber,
 		)
-	} else if resolved.episode != nil {
+	case resolved.episode != nil:
 		season, number := resolved.episode.ProviderNumbers()
 		images, providerErrors, err = h.imageSvc.FetchEpisodeImages(
 			ctx, providerIDs, language, folderID, season, number, episodeProviderIDs(resolved.episode),
 		)
-	} else if withLocal {
+	case withLocal:
 		images, providerErrors, err = h.imageSvc.FetchItemImagesWithLocal(
 			ctx, providerIDs, resolved.parentItem.Type, language, folderID, resolved.parentItem.ContentID,
 		)
-	} else {
+	default:
 		// Movies and series use their own type for the plugin image call.
 		// Seasons and episodes are handled above so neither can fall back to
 		// the parent series' artwork.
@@ -297,6 +286,12 @@ func (h *AdminImageHandler) listItemImages(ctx context.Context, contentID string
 	if err != nil {
 		slog.ErrorContext(ctx, "admin images: fetch failed", "component", "api", "content_id", contentID, "error", err)
 		return AdminItemImagesView{}, apiError(http.StatusInternalServerError, "internal_error", "Failed to fetch images")
+	}
+	if providerIDs == nil {
+		if providerErrors == nil {
+			providerErrors = map[string]string{}
+		}
+		providerErrors["chain"] = "Image provider lookup failed"
 	}
 
 	// An image an admin uploaded exists only in artwork storage, so the list
@@ -728,37 +723,6 @@ func (h *AdminImageHandler) resolveImageFolderID(ctx context.Context, contentID 
 		return 0, fmt.Errorf("resolving folder for %s: %w", contentID, err)
 	}
 	return folderID, nil
-}
-
-// buildProviderIDs adds durable IDs without overriding populated canonical IDs.
-func buildProviderIDs(item *models.MediaItem, durableIDs []*models.MediaItemProviderID) map[string]string {
-	ids := make(map[string]string)
-	if item.TmdbID != "" {
-		ids["tmdb"] = item.TmdbID
-	}
-	if item.TvdbID != "" {
-		ids["tvdb"] = item.TvdbID
-	}
-	if item.ImdbID != "" {
-		ids["imdb"] = item.ImdbID
-	}
-	for _, row := range durableIDs {
-		if row == nil {
-			continue
-		}
-		provider := strings.ToLower(strings.TrimSpace(row.Provider))
-		providerID := strings.TrimSpace(row.ProviderID)
-		if provider == "" || providerID == "" || strings.TrimSpace(ids[provider]) != "" {
-			continue
-		}
-		// Matching hints and scanner anchors are not plugin identities.
-		switch provider {
-		case "metadb", "_filepath", "oshash", "manga_series":
-			continue
-		}
-		ids[provider] = providerID
-	}
-	return ids
 }
 
 // primaryProvider returns the primary provider slug for a media item.

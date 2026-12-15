@@ -1860,7 +1860,7 @@
     {
       "name": "admin_history_mapping_canonical",
       "operation_id": "getAdminHistoryImportMapping",
-      "scenario": "Canonical mapping configuration excludes enriched labels and import bookkeeping.",
+      "scenario": "The mapping identifies the destination account and profile and carries its editor tag.",
       "request": {
         "method": "GET",
         "path": "/api/v2/admin/history-imports/mappings/2",
@@ -1873,7 +1873,7 @@
       "response_headers": {
         "Cache-Control": "no-store",
         "Content-Type": "application/json",
-        "ETag": "\"ca8bd025e4a68f72eeabc8d6.52w4obzprrwu\""
+        "ETag": "\"81ea0199748f9cb843f014c7.qz8c6juo21aq\""
       },
       "response_media_type": "application/json",
       "schema": "#/components/schemas/AdminHistoryImportMapping",
@@ -4130,6 +4130,82 @@
       "response_media_type": "application/json",
       "schema": "#/components/schemas/AdminStoredSubtitleCollection",
       "body_file": "admin_stored_subtitle_list.json"
+    },
+    {
+      "name": "admin_subtitle_job_cancel",
+      "operation_id": "cancelAdminSubtitleJob",
+      "scenario": "The acting administrator requests cancellation by exact job ID.",
+      "request": {
+        "method": "POST",
+        "path": "/api/v2/admin/subtitle-jobs/9007199254740993/cancel",
+        "headers": {
+          "Authorization": "Bearer tok-admin"
+        }
+      },
+      "expected_status": 204,
+      "response_headers": {
+        "Cache-Control": "no-store"
+      },
+      "response_media_type": null,
+      "schema": null,
+      "body_file": null
+    },
+    {
+      "name": "admin_subtitle_job_capabilities",
+      "operation_id": "getAdminSubtitleJobCapabilities",
+      "scenario": "An acting administrator can discover subtitle job monitoring.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/admin/subtitle-jobs/capabilities",
+        "headers": {
+          "Authorization": "Bearer tok-admin"
+        }
+      },
+      "expected_status": 200,
+      "response_headers": {
+        "Content-Type": "application/json"
+      },
+      "response_media_type": "application/json",
+      "schema": "#/components/schemas/AdminSubtitleJobCapabilities",
+      "body_file": "admin_subtitle_job_capabilities.json"
+    },
+    {
+      "name": "admin_subtitle_job_history",
+      "operation_id": "getAdminSubtitleJobHistory",
+      "scenario": "A finished job remains visible without its account or file.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/admin/subtitle-jobs/history?period=week",
+        "headers": {
+          "Authorization": "Bearer tok-admin"
+        }
+      },
+      "expected_status": 200,
+      "response_headers": {
+        "Content-Type": "application/json"
+      },
+      "response_media_type": "application/json",
+      "schema": "#/components/schemas/AdminSubtitleJobHistory",
+      "body_file": "admin_subtitle_job_history.json"
+    },
+    {
+      "name": "admin_subtitle_jobs",
+      "operation_id": "listAdminSubtitleJobs",
+      "scenario": "Active subtitle jobs preserve opaque IDs and requester names.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/admin/subtitle-jobs",
+        "headers": {
+          "Authorization": "Bearer tok-admin"
+        }
+      },
+      "expected_status": 200,
+      "response_headers": {
+        "Content-Type": "application/json"
+      },
+      "response_media_type": "application/json",
+      "schema": "#/components/schemas/AdminSubtitleJobPage",
+      "body_file": "admin_subtitle_jobs.json"
     },
     {
       "name": "admin_subtitle_metadata",
@@ -7506,6 +7582,26 @@
       "response_media_type": "application/problem+json",
       "schema": "#/components/schemas/Problem",
       "body_file": "get_audio_preference_profile_verification_required.json"
+    },
+    {
+      "name": "get_avatar_catalog_ok",
+      "operation_id": "getAvatarCatalog",
+      "scenario": "The avatar picker discovers ordered presets before any profile is selected.",
+      "request": {
+        "method": "GET",
+        "path": "/api/v2/profiles/avatar-catalog",
+        "headers": {
+          "Authorization": "Bearer tok-member"
+        }
+      },
+      "expected_status": 200,
+      "response_headers": {
+        "Cache-Control": "no-store",
+        "Content-Type": "application/json"
+      },
+      "response_media_type": "application/json",
+      "schema": "#/components/schemas/AvatarCatalog",
+      "body_file": "get_avatar_catalog_ok.json"
     },
     {
       "name": "get_calendar_ok",

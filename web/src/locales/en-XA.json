@@ -2261,6 +2261,12 @@
       "value": "⟦Çöŵ~~⟧"
     }
   ],
+  "profiles.farm.crop_duster": [
+    {
+      "type": 0,
+      "value": "⟦Çŕöþ đûšţéŕ~~~~~⟧"
+    }
+  ],
   "profiles.farm.dev": [
     {
       "type": 0,
@@ -2273,10 +2279,28 @@
       "value": "⟦Đöñķéý~~~⟧"
     }
   ],
+  "profiles.farm.doubtful_farmer": [
+    {
+      "type": 0,
+      "value": "⟦Đöûƀţƒûļ ƒåŕɱéŕ~~~~~~⟧"
+    }
+  ],
   "profiles.farm.duck": [
     {
       "type": 0,
       "value": "⟦Đûçķ~~⟧"
+    }
+  ],
+  "profiles.farm.excited_puppy": [
+    {
+      "type": 0,
+      "value": "⟦Éẋçîţéđ þûþþý~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.farm_quad": [
+    {
+      "type": 0,
+      "value": "⟦Ƒåŕɱ ǫûåđ~~~~⟧"
     }
   ],
   "profiles.farm.farmers": [
@@ -2297,10 +2321,34 @@
       "value": "⟦Ĝöåţ~~⟧"
     }
   ],
+  "profiles.farm.greenhouse": [
+    {
+      "type": 0,
+      "value": "⟦Ĝŕééñĥöûšé~~~~⟧"
+    }
+  ],
+  "profiles.farm.grinning_farmer": [
+    {
+      "type": 0,
+      "value": "⟦Ĝŕîññîñĝ ƒåŕɱéŕ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.grumpy_llama": [
+    {
+      "type": 0,
+      "value": "⟦Ĝŕûɱþý ļļåɱå~~~~~⟧"
+    }
+  ],
   "profiles.farm.hana": [
     {
       "type": 0,
       "value": "⟦Ĥåñå îñ å ýéļļöŵ ṽîšöŕ~~~~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.happy_frog": [
+    {
+      "type": 0,
+      "value": "⟦Ĥåþþý ƒŕöĝ~~~~⟧"
     }
   ],
   "profiles.farm.harvest": [
@@ -2321,6 +2369,18 @@
       "value": "⟦Ĥéñ~~⟧"
     }
   ],
+  "profiles.farm.highland_calf": [
+    {
+      "type": 0,
+      "value": "⟦Ĥîĝĥļåñđ çåļƒ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.honking_goose": [
+    {
+      "type": 0,
+      "value": "⟦Ĥöñķîñĝ ĝööšé~~~~~~⟧"
+    }
+  ],
   "profiles.farm.horse": [
     {
       "type": 0,
@@ -2337,6 +2397,24 @@
     {
       "type": 0,
       "value": "⟦Ķîţ îñ å ţéåļ ƀéåñîé~~~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.laughing_cow": [
+    {
+      "type": 0,
+      "value": "⟦Ļåûĝĥîñĝ çöŵ~~~~~⟧"
+    }
+  ],
+  "profiles.farm.laughing_farmer": [
+    {
+      "type": 0,
+      "value": "⟦Ļåûĝĥîñĝ ƒåŕɱéŕ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.laughing_horse": [
+    {
+      "type": 0,
+      "value": "⟦Ļåûĝĥîñĝ ĥöŕšé~~~~~~⟧"
     }
   ],
   "profiles.farm.loader": [
@@ -2381,6 +2459,18 @@
       "value": "⟦Ṁéî ŵîţĥ šîļṽéŕ ĥåîŕ~~~~~~~~⟧"
     }
   ],
+  "profiles.farm.milk_tanker": [
+    {
+      "type": 0,
+      "value": "⟦Ṁîļķ ţåñķéŕ~~~~~⟧"
+    }
+  ],
+  "profiles.farm.nervous_raccoon": [
+    {
+      "type": 0,
+      "value": "⟦Ñéŕṽöûš ŕåççööñ~~~~~~⟧"
+    }
+  ],
   "profiles.farm.otis": [
     {
       "type": 0,
@@ -2399,6 +2489,18 @@
       "value": "⟦Þîĝ~~⟧"
     }
   ],
+  "profiles.farm.produce_stand": [
+    {
+      "type": 0,
+      "value": "⟦Þŕöđûçé šţåñđ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.proud_turkey": [
+    {
+      "type": 0,
+      "value": "⟦Þŕöûđ ţûŕķéý~~~~~⟧"
+    }
+  ],
   "profiles.farm.pumpkin": [
     {
       "type": 0,
@@ -2409,6 +2511,12 @@
     {
       "type": 0,
       "value": "⟦Ŕåƀƀîţ~~~⟧"
+    }
+  ],
+  "profiles.farm.red_tractor": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéđ ţŕåçţöŕ~~~~~⟧"
     }
   ],
   "profiles.farm.rosa": [
@@ -2441,6 +2549,60 @@
       "value": "⟦Ĝŕåîñ šîļö~~~~⟧"
     }
   ],
+  "profiles.farm.skeptical_farmer": [
+    {
+      "type": 0,
+      "value": "⟦Šķéþţîçåļ ƒåŕɱéŕ~~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.skeptical_owl": [
+    {
+      "type": 0,
+      "value": "⟦Šķéþţîçåļ öŵļ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.sleeping_sheep": [
+    {
+      "type": 0,
+      "value": "⟦Šļééþîñĝ šĥééþ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.sleepy_duckling": [
+    {
+      "type": 0,
+      "value": "⟦Šļééþý đûçķļîñĝ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.smiling_farmer": [
+    {
+      "type": 0,
+      "value": "⟦Šɱîļîñĝ ƒåŕɱéŕ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.smirking_fox": [
+    {
+      "type": 0,
+      "value": "⟦Šɱîŕķîñĝ ƒöẋ~~~~~⟧"
+    }
+  ],
+  "profiles.farm.startled_hen": [
+    {
+      "type": 0,
+      "value": "⟦Šţåŕţļéđ ĥéñ~~~~~⟧"
+    }
+  ],
+  "profiles.farm.startled_rabbit": [
+    {
+      "type": 0,
+      "value": "⟦Šţåŕţļéđ ŕåƀƀîţ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.surprised_farmer": [
+    {
+      "type": 0,
+      "value": "⟦Šûŕþŕîšéđ ƒåŕɱéŕ~~~~~~~⟧"
+    }
+  ],
   "profiles.farm.tala": [
     {
       "type": 0,
@@ -2453,10 +2615,40 @@
       "value": "⟦Ţŕåçţöŕ~~~⟧"
     }
   ],
+  "profiles.farm.water_tower": [
+    {
+      "type": 0,
+      "value": "⟦Ŵåţéŕ ţöŵéŕ~~~~~⟧"
+    }
+  ],
+  "profiles.farm.watermill": [
+    {
+      "type": 0,
+      "value": "⟦Ŵåţéŕɱîļļ~~~~⟧"
+    }
+  ],
+  "profiles.farm.whistling_farmer": [
+    {
+      "type": 0,
+      "value": "⟦Ŵĥîšţļîñĝ ƒåŕɱéŕ~~~~~~~⟧"
+    }
+  ],
   "profiles.farm.windmill": [
     {
       "type": 0,
       "value": "⟦Ŵîñđɱîļļ~~~~⟧"
+    }
+  ],
+  "profiles.farm.winking_farmer": [
+    {
+      "type": 0,
+      "value": "⟦Ŵîñķîñĝ ƒåŕɱéŕ~~~~~~⟧"
+    }
+  ],
+  "profiles.farm.winking_pig": [
+    {
+      "type": 0,
+      "value": "⟦Ŵîñķîñĝ þîĝ~~~~~⟧"
     }
   ],
   "requests.error.create": [
@@ -82952,6 +83144,18 @@
       "value": "⟦Šåṽé ţö ļîƀŕåŕý~~~~~~⟧"
     }
   ],
+  "web.admin.settings.playback.newProfileSubtitles.description": [
+    {
+      "type": 0,
+      "value": "⟦Çĥööšé ĥöŵ šûƀţîţļéš ļööķ åñđ ŵĥéñ ţĥéý åþþéåŕ. Éẋîšţîñĝ þŕöƒîļéš ķééþ ţĥéîŕ šéţţîñĝš.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.settings.playback.newProfileSubtitles.heading": [
+    {
+      "type": 0,
+      "value": "⟦Šûƀţîţļéš ƒöŕ ñéŵ þŕöƒîļéš~~~~~~~~~~~⟧"
+    }
+  ],
   "web.admin.settings.playback.pausedPlayback.group": [
     {
       "type": 0,
@@ -96494,6 +96698,162 @@
       "value": "⟦Ûšéŕ ÎĐ~~~⟧"
     }
   ],
+  "web.admin.subtitleJobs.auto": [
+    {
+      "type": 0,
+      "value": "⟦Åûţöɱåţîç~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.both": [
+    {
+      "type": 0,
+      "value": "⟦Ţŕåñšçŕîþţîöñ åñđ ţŕåñšļåţîöñ~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.cancel": [
+    {
+      "type": 0,
+      "value": "⟦Çåñçéļ šûƀţîţļé ĵöƀ ƒöŕ "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    },
+    {
+      "type": 0,
+      "value": "~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.cancelError": [
+    {
+      "type": 0,
+      "value": "⟦Çöûļđñ’ţ çåñçéļ ţĥé šûƀţîţļé ĵöƀ.~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.completed": [
+    {
+      "type": 0,
+      "value": "⟦Çöɱþļéţéđ~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.day": [
+    {
+      "type": 0,
+      "value": "⟦Ļåšţ 24 ĥöûŕš~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.empty": [
+    {
+      "type": 0,
+      "value": "⟦Ñö çöɱþļéţéđ öŕ ƒåîļéđ ĵöƀš îñ ţĥîš þéŕîöđ.~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.failed": [
+    {
+      "type": 0,
+      "value": "⟦Ƒåîļéđ~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.file": [
+    {
+      "type": 0,
+      "value": "⟦Ƒîļé "
+    },
+    {
+      "type": 1,
+      "value": "id"
+    },
+    {
+      "type": 0,
+      "value": "~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.historyError": [
+    {
+      "type": 0,
+      "value": "⟦Çöûļđñ’ţ ļöåđ šûƀţîţļé ĵöƀ ĥîšţöŕý.~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.languages": [
+    {
+      "type": 0,
+      "value": "⟦Ţöþ ļåñĝûåĝéš ƀý çöɱþļéţéđ ĵöƀš~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.loadError": [
+    {
+      "type": 0,
+      "value": "⟦Çöûļđñ’ţ ļöåđ šûƀţîţļé ĵöƀš.~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.month": [
+    {
+      "type": 0,
+      "value": "⟦Ļåšţ 30 đåýš~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.more": [
+    {
+      "type": 0,
+      "value": "⟦Šĥöŵ ɱöŕé ĵöƀš~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.period": [
+    {
+      "type": 0,
+      "value": "⟦Ţîɱé þéŕîöđ~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.recent": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéçéñţ ĵöƀš~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.requester": [
+    {
+      "type": 0,
+      "value": "⟦Ŕéǫûéšţéđ ƀý "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    },
+    {
+      "type": 0,
+      "value": "~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.title": [
+    {
+      "type": 0,
+      "value": "⟦ÅÎ šûƀţîţļé ĵöƀš~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.transcribe": [
+    {
+      "type": 0,
+      "value": "⟦Ţŕåñšçŕîþţîöñ~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.translate": [
+    {
+      "type": 0,
+      "value": "⟦Ţŕåñšļåţîöñ~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.unknownRequester": [
+    {
+      "type": 0,
+      "value": "⟦Ûñķñöŵñ ŕéǫûéšţéŕ~~~~~~~⟧"
+    }
+  ],
+  "web.admin.subtitleJobs.week": [
+    {
+      "type": 0,
+      "value": "⟦Ļåšţ 7 đåýš~~~~~⟧"
+    }
+  ],
   "web.admin.subtitles.page.loadFailed": [
     {
       "type": 0,
@@ -109668,6 +110028,28 @@
       "value": "⟦Åþþŕöṽé šîĝñ-îñ~~~~~~⟧"
     }
   ],
+  "web.auth.appCode.accountOnServer": [
+    {
+      "type": 0,
+      "value": "⟦"
+    },
+    {
+      "type": 1,
+      "value": "account"
+    },
+    {
+      "type": 0,
+      "value": " öñ "
+    },
+    {
+      "type": 1,
+      "value": "server"
+    },
+    {
+      "type": 0,
+      "value": "~~⟧"
+    }
+  ],
   "web.auth.appCode.code": [
     {
       "type": 0,
@@ -109710,6 +110092,12 @@
       "value": "⟦Þŕéšš Öþéñ Šîļö ţö çöñţîñûé îñ ţĥé Šîļö åþþ öñ ţĥîš đéṽîçé. Îƒ ţĥé åþþ îšñ’ţ îñšţåļļéđ, îñšţåļļ îţ, çöɱé ƀåçķ ţö ţĥîš ţåƀ åñđ þŕéšš Öþéñ Šîļö åĝåîñ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
+  "web.auth.appCode.manual": [
+    {
+      "type": 0,
+      "value": "⟦Éñţéŕ ţĥé çöđé ɱåñûåļļý~~~~~~~~~~⟧"
+    }
+  ],
   "web.auth.appCode.noScanCode": [
     {
       "type": 0,
@@ -109720,6 +110108,12 @@
     {
       "type": 0,
       "value": "⟦Öþéñ Šîļö~~~~⟧"
+    }
+  ],
+  "web.auth.appCode.otherDevice": [
+    {
+      "type": 0,
+      "value": "⟦Šçåñ öŕ éñţéŕ å çöđé îñšţéåđ~~~~~~~~~~~~⟧"
     }
   ],
   "web.auth.appCode.renew": [
@@ -109744,6 +110138,18 @@
     {
       "type": 0,
       "value": "⟦Šçåñ ţĥîš ŵîţĥ ţĥé šçåññéŕ îñ ţĥé Šîļö åþþ, öŕ ţýþé öŕ çöþý ţĥé šéŕṽéŕ åđđŕéšš åñđ çöđé ƀéļöŵ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.auth.appCode.scanJoin": [
+    {
+      "type": 0,
+      "value": "⟦Šçåñ ŵîţĥ ţĥé Šîļö åþþ ţö çŕéåţé ýöûŕ åççöûñţ. Åñýöñé ŵîţĥ ţĥîš çöđé çåñ ĵöîñ îñ ýöûŕ þļåçé. Ķééþ îţ þŕîṽåţé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.auth.appCode.scanSession": [
+    {
+      "type": 0,
+      "value": "⟦Šçåñ ŵîţĥ ţĥé Šîļö åþþ ţö šîĝñ îñ. Åñýöñé ŵîţĥ ţĥîš çöđé çåñ šîĝñ îñ ţö ţĥîš åççöûñţ. Ķééþ îţ þŕîṽåţé.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.auth.appCode.serverAddress": [
@@ -168086,7 +168492,7 @@
   "web.settings.signInAgain.manageDevices": [
     {
       "type": 0,
-      "value": "⟦Šîĝñ îñ åĝåîñ ţö ɱåñåĝé ýöûŕ đéṽîçéš~~~~~~~~~~~~~~~⟧"
+      "value": "⟦Ţö ķééþ ŵåţçĥîñĝ ĥéŕé, ɱåñåĝé ýöûŕ đéṽîçéš îñ ţĥé Šîļö åþþ öŕ šîĝñ îñ ţö ţĥîš šéŕṽéŕ îñ å þŕîṽåţé ƀŕöŵšéŕ ŵîñđöŵ.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
     }
   ],
   "web.settings.signInAgain.useApp": [

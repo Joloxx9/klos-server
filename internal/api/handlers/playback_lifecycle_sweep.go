@@ -51,7 +51,7 @@ type lifecycleCandidate struct {
 	paused    bool
 	activity  time.Time
 	// stalled is a play that has made no playback progress anywhere for long
-	// enough to end it.
+	// enough to end it, other than a native play whose last report was a pause.
 	stalled      bool
 	attemptFound bool
 	attemptLive  bool
@@ -118,13 +118,15 @@ func (h *PlaybackHandler) sweepLifecycle(ctx context.Context, pool *pgxpool.Pool
 	if err != nil {
 		slog.WarnContext(ctx, "lifecycle sweep could not read node delivery", "component", "api", "sessions", len(served), "error", err)
 	}
+	saved := h.saveUnheldMedia(ctx, deliveries)
 	for _, c := range unheld {
 		if ctx.Err() != nil {
 			// Out of time: the next sweep resumes at this candidate.
 			return
 		}
-		if !c.needsDelivery() || err == nil {
-			h.sweepLifecycleCandidate(ctx, pool, c, deliveries[c.sessionID], now)
+		delivery := deliveries[c.sessionID]
+		if !c.needsDelivery() || (err == nil && (delivery.Media.IsZero() || saved[c.sessionID])) {
+			h.sweepLifecycleCandidate(ctx, pool, c, delivery, now)
 		}
 		h.lifecycleCursor = c.sessionID
 	}
@@ -154,7 +156,10 @@ func loadLifecycleCandidates(ctx context.Context, pool *pgxpool.Pool, now time.T
 				GREATEST(lc.updated_at, COALESCE(lc.activity_at, lc.updated_at), COALESCE(a.updated_at, lc.updated_at),
 					COALESCE(r.last_sync_at, lc.updated_at)) AS activity,
 				a.session_id IS NOT NULL AS attempt_found, a.session_id IS NOT NULL AND a.stopped_at IS NULL AS attempt_live,
-				COALESCE(`+playback.SharedProgressSQL+` < NOW() - $8::interval, FALSE) AS stalled,
+				-- A native play whose last report was a pause is the paused timeout's.
+				COALESCE(`+playback.SharedProgressSQL+` < NOW() - $8::interval, FALSE)
+					AND NOT COALESCE((a.last_sample->>'is_paused')::boolean, FALSE)
+					AND (lc.frontend <> 'native' OR (lc.state = 'playing' AND lc.updated_at <= NOW() - $10::interval)) AS stalled,
 				COALESCE((a.stop_receipt->>'finalized')::boolean, FALSE) AS finalized, COALESCE(a.stop_receipt->>'stop_id', '') AS stop_id,
 				r.id IS NOT NULL AS reported, r.id IS NOT NULL AND r.closed_at IS NULL AS reported_open,
 				COALESCE(r.current_position_seconds, 0) AS reported_position, COALESCE(r.time_listening_seconds, 0)::double precision AS reported_listening,
@@ -181,7 +186,7 @@ func loadLifecycleCandidates(ctx context.Context, pool *pgxpool.Pool, now time.T
 		  AND ($9::text = '' OR session_id > NULLIF($9::text, '')::uuid)
 		ORDER BY live.session_id
 		LIMIT $6`, now, now.Add(-lifecycleHeldGrace), lifecycleABSGrace, lifecyclePausedGrace, lifecyclePlayingGrace, lifecycleSweepBatch,
-		lifecycleReportedGrace, playback.NoProgressSessionGrace+playback.SharedProgressMargin, after)
+		lifecycleReportedGrace, playback.NoProgressSessionGrace+playback.SharedProgressMargin, after, playback.ResumeProgressGrace)
 	if err != nil {
 		return nil, err
 	}
@@ -228,26 +233,26 @@ func (h *PlaybackHandler) sweepLifecycleCandidate(ctx context.Context, pool *pgx
 // expireIdleNativeSession ends a native session no server holds once its
 // client and its media have both been idle past the grace, or once it has made
 // no playback progress for NoProgressSessionGrace, however often its client
-// reports.
+// reports, unless its last report was a pause.
 func (h *PlaybackHandler) expireIdleNativeSession(ctx context.Context, c lifecycleCandidate, delivered playback.NodeDelivery, idleBefore time.Time) {
-	stopID := expiredStopID(c.sessionID)
 	shared, hasShared := h.PlanStoreV3.(playback.SharedProgressStore)
-	if !h.saveUnheldMedia(ctx, c.sessionID, delivered) {
+	if delivered.Media.After(idleBefore) {
 		return
 	}
-	if c.stalled && hasShared {
-		ended, err := shared.ExpireStalled(ctx, c.sessionID, stopID)
+	// A client that lost contact can recover from an ordinary idle expiry.
+	// Only a client still in contact needs the terminal stalled response.
+	if delivered.Contact.After(idleBefore) || c.activity.After(idleBefore) {
+		if !c.stalled || !hasShared {
+			return
+		}
+		ended, err := shared.ExpireStalled(ctx, c.sessionID, stalledStopID(c.sessionID))
 		if err != nil {
 			slog.WarnContext(ctx, "lifecycle sweep could not check a stalled session", "component", "api", "session", c.sessionID, "error", err)
 			return
 		}
 		if ended {
 			h.finishExpiredNativeSession(ctx, c.sessionID)
-			return
 		}
-	}
-	// Anything a node served is contact, as a report is.
-	if delivered.Contact.After(idleBefore) || c.activity.After(idleBefore) {
 		return
 	}
 	expirer, ok := h.PlanStoreV3.(interface {
@@ -256,7 +261,7 @@ func (h *PlaybackHandler) expireIdleNativeSession(ctx context.Context, c lifecyc
 	if !ok {
 		return
 	}
-	stopped, err := expirer.ExpireIdleAttempt(ctx, c.sessionID, stopID, idleBefore)
+	stopped, err := expirer.ExpireIdleAttempt(ctx, c.sessionID, expiredStopID(c.sessionID), idleBefore)
 	if err != nil || !stopped {
 		if err != nil {
 			slog.WarnContext(ctx, "lifecycle sweep could not expire an idle session", "component", "api", "session", c.sessionID, "error", err)
@@ -266,20 +271,28 @@ func (h *PlaybackHandler) expireIdleNativeSession(ctx context.Context, c lifecyc
 	h.finishExpiredNativeSession(ctx, c.sessionID)
 }
 
-// saveUnheldMedia remembers on the lifecycle row, beyond the node's short
-// record, the media a node sent for a session no server holds. It reports
-// whether the session's shared progress can be judged.
-func (h *PlaybackHandler) saveUnheldMedia(ctx context.Context, sessionID string, delivered playback.NodeDelivery) bool {
+// saveUnheldMedia records the page's node deliveries in one call. Defer any
+// claim for a play whose delivery could not be saved until a later sweep.
+func (h *PlaybackHandler) saveUnheldMedia(ctx context.Context, deliveries map[string]playback.NodeDelivery) map[string]bool {
 	shared, ok := h.PlanStoreV3.(playback.SharedProgressStore)
-	if !ok || delivered.Media.IsZero() {
-		return true
+	if !ok || len(deliveries) == 0 {
+		return nil
 	}
-	ages := map[string]time.Duration{sessionID: max(time.Since(delivered.Media), 0)}
-	if err := shared.SaveProgress(ctx, ages); err != nil {
-		slog.WarnContext(ctx, "lifecycle sweep could not record a session's media", "component", "api", "session", sessionID, "error", err)
-		return false
+	ages := make(map[string]time.Duration)
+	for id, delivery := range deliveries {
+		if !delivery.Media.IsZero() {
+			ages[id] = max(time.Since(delivery.Media), 0)
+		}
 	}
-	return true
+	if len(ages) == 0 {
+		return nil
+	}
+	saved, err := shared.SaveProgress(ctx, ages)
+	if err != nil {
+		slog.WarnContext(ctx, "lifecycle sweep could not record node media", "component", "api", "error", err)
+		return nil
+	}
+	return saved
 }
 
 // finishExpiredNativeSession finishes a session the sweep's claim ended. Only
@@ -345,7 +358,7 @@ func (h *PlaybackHandler) finishInterruptedNativeEnd(ctx context.Context, sessio
 // shared compatibility expiry claim, which marks its play row terminal so no
 // report revives it.
 func (h *PlaybackHandler) expireIdleJellyfinSession(ctx context.Context, pool *pgxpool.Pool, c lifecycleCandidate, delivered playback.NodeDelivery, idleBefore, now time.Time) {
-	if !h.saveUnheldMedia(ctx, c.sessionID, delivered) || delivered.Media.After(idleBefore) {
+	if delivered.Media.After(idleBefore) {
 		return
 	}
 	if !c.stalled && (c.activity.After(idleBefore) || delivered.Contact.After(idleBefore)) {

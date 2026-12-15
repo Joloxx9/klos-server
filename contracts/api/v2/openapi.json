@@ -12536,6 +12536,14 @@
           "guarded_configuration": {
             "type": "boolean"
           },
+          "guarded_profile_edits": {
+            "description": "Mapping updates accept expected_profile_name and check the replacement profile name before saving.",
+            "type": "boolean"
+          },
+          "guarded_runs": {
+            "description": "Run and bulk-run accept mapping_etags to check each destination before queueing.",
+            "type": "boolean"
+          },
           "max_bulk_mappings": {
             "format": "int64",
             "type": "integer"
@@ -12580,6 +12588,10 @@
       "AdminHistoryImportMapping": {
         "additionalProperties": false,
         "properties": {
+          "etag": {
+            "description": "Strong validator for this mapping. Send it unchanged in If-Match for updates and deletes.",
+            "type": "string"
+          },
           "external_user_id": {
             "type": "string"
           },
@@ -12603,7 +12615,6 @@
             "type": "string"
           },
           "silo_profile_name": {
-            "description": "Display name of the target profile; absent when the profile no longer exists",
             "type": "string"
           },
           "silo_user_id": {
@@ -12612,6 +12623,9 @@
               "1"
             ],
             "minLength": 1,
+            "type": "string"
+          },
+          "silo_username": {
             "type": "string"
           },
           "source_id": {
@@ -12682,6 +12696,10 @@
       "AdminHistoryImportMappingUpdateInputBody": {
         "additionalProperties": false,
         "properties": {
+          "expected_profile_name": {
+            "description": "Name of the selected destination profile when reviewed. A mismatch returns 412 without changing the mapping.",
+            "type": "string"
+          },
           "silo_profile_id": {
             "description": "Opaque identifier",
             "examples": [
@@ -12948,6 +12966,15 @@
               "integer",
               "null"
             ]
+          },
+          "mapping_etags": {
+            "description": "Strong tags of reviewed mapping rows. Only matching versions can start. A mismatch returns 409 for one run or a failed bulk outcome. Omit to use the latest mappings.",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array"
           }
         },
         "type": "object"
@@ -29901,6 +29928,199 @@
         ],
         "type": "object"
       },
+      "AdminSubtitleJob": {
+        "additionalProperties": false,
+        "properties": {
+          "episode": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Opaque identifier",
+            "examples": [
+              "1"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "transcribe",
+              "translate",
+              "transcribe_translate"
+            ],
+            "type": "string"
+          },
+          "language": {
+            "description": "BCP 47 translation target or transcription hint. Empty for automatic detection.",
+            "type": "string"
+          },
+          "media_file_id": {
+            "description": "Opaque identifier",
+            "examples": [
+              "1"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "progress": {
+            "format": "double",
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "requester": {
+            "description": "Requesting account's username, empty if unavailable.",
+            "type": "string"
+          },
+          "season": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "running",
+              "completed",
+              "failed"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "description": "Movie or series title, empty when unavailable.",
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "RFC 3339 instant in UTC with millisecond precision",
+            "format": "date-time",
+            "pattern": "^(?:[1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[2-9])-",
+            "patternDescription": "a non-zero RFC 3339 instant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "media_file_id",
+          "title",
+          "requester",
+          "kind",
+          "status",
+          "language",
+          "progress",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "AdminSubtitleJobCapabilities": {
+        "additionalProperties": false,
+        "properties": {
+          "allowed": {
+            "description": "Whether the current principal may use the capability",
+            "type": "boolean"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "revision": {
+            "description": "Opaque revision of this document",
+            "type": "string"
+          },
+          "state": {
+            "description": "Support and configuration state, not health",
+            "enum": [
+              "available",
+              "disabled",
+              "not_configured",
+              "unsupported"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "available",
+          "revision",
+          "state",
+          "allowed"
+        ],
+        "type": "object"
+      },
+      "AdminSubtitleJobHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "completed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "failed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "languages": {
+            "description": "Most requested languages among completed jobs.",
+            "items": {
+              "$ref": "#/components/schemas/AdminSubtitleLanguageCount"
+            },
+            "maxItems": 5,
+            "type": "array"
+          },
+          "recent": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSubtitleJob"
+            },
+            "maxItems": 5,
+            "type": "array"
+          }
+        },
+        "required": [
+          "recent",
+          "completed",
+          "failed",
+          "languages"
+        ],
+        "type": "object"
+      },
+      "AdminSubtitleJobPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminSubtitleJob"
+            },
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          },
+          "total": {
+            "description": "Active jobs across all pages. Present only on the first page, including zero for an empty queue.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "page"
+        ],
+        "type": "object"
+      },
+      "AdminSubtitleLanguageCount": {
+        "additionalProperties": false,
+        "properties": {
+          "completed": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "language": {
+            "description": "BCP 47 translation target or transcription hint. Empty for automatic detection.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "completed"
+        ],
+        "type": "object"
+      },
       "AdminSubtitleMetadata": {
         "additionalProperties": false,
         "properties": {
@@ -34962,6 +35182,85 @@
         "required": [
           "label",
           "preserves_source"
+        ],
+        "type": "object"
+      },
+      "AvatarCatalog": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "description": "Profile avatar categories in display order.",
+            "items": {
+              "$ref": "#/components/schemas/AvatarCategory"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "type": "object"
+      },
+      "AvatarCategory": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "examples": [
+              "animals"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "examples": [
+              "Animals"
+            ],
+            "type": "string"
+          },
+          "presets": {
+            "description": "Presets in display order.",
+            "items": {
+              "$ref": "#/components/schemas/AvatarPreset"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "presets"
+        ],
+        "type": "object"
+      },
+      "AvatarPreset": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "Stable preset ID. Prefix with preset: when saving a profile.",
+            "examples": [
+              "farm-cow"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "description": "Localized accessible name.",
+            "examples": [
+              "Cow"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "description": "Server-relative PNG path.",
+            "examples": [
+              "/profile-avatars/farm-cow.png"
+            ],
+            "format": "uri-reference",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "url"
         ],
         "type": "object"
       },
@@ -58835,6 +59134,10 @@
             "description": "Selected subtitle track index in the combined inventory. Omitting both subtitle_track_id and subtitle_track_index means subtitles off.",
             "format": "int64",
             "type": "integer"
+          },
+          "watch_party_preparation": {
+            "$ref": "#/components/schemas/WatchPartyPreparationV3",
+            "description": "Prepare the next Watch Party episode paused. The connected profile, transition and pinned file must match the room. Viewing begins on the first advancing frame after release."
           }
         },
         "required": [
@@ -59683,6 +59986,14 @@
             "format": "uri",
             "type": "string"
           },
+          "reason": {
+            "description": "Who ended the session, on playback_session_ended from progress and replan when the server knows. admin: an administrator ended it. no_progress: the server ended it because it made no playback progress. Absent otherwise; more values may be added.",
+            "enum": [
+              "admin",
+              "no_progress"
+            ],
+            "type": "string"
+          },
           "status": {
             "description": "HTTP status code, equal to the response status",
             "examples": [
@@ -60247,14 +60558,14 @@
             "type": "boolean"
           },
           "show_forced_subtitles": {
-            "description": "Defaults to true when omitted",
+            "description": "Omit to use the new profile default, initially true.",
             "examples": [
               true
             ],
             "type": "boolean"
           },
           "subtitle_language": {
-            "description": "Preferred subtitle language: BCP 47 tag or ISO 639 code, any case (en, eng, pt-BR), stored in canonical form; omitted or empty inherits",
+            "description": "Preferred subtitle language (BCP 47 or ISO 639). Omit to use the new profile default. An empty string selects no language.",
             "examples": [
               "en"
             ],
@@ -60262,7 +60573,7 @@
             "type": "string"
           },
           "subtitle_mode": {
-            "description": "Free-form until the vocabulary is ratified (#135); v1 never validated it. Canonical values today: auto, always, off, default, forced_only",
+            "description": "Subtitle mode (auto, always, off). Omit to use the new profile default. An empty string selects auto.",
             "examples": [
               "auto"
             ],
@@ -61014,7 +61325,7 @@
           "picture": {
             "description": "preset:\u003cid\u003e, sha256:\u003chex\u003e naming an upload, or empty",
             "examples": [
-              "preset:avatar-3"
+              "preset:farm-pig"
             ],
             "type": "string"
           },
@@ -61125,7 +61436,7 @@
           "picture": {
             "description": "preset:\u003cid\u003e, sha256:\u003chex\u003e naming an upload, or empty",
             "examples": [
-              "preset:avatar-3"
+              "preset:farm-pig"
             ],
             "type": "string"
           },
@@ -61355,9 +61666,9 @@
                       "type": "string"
                     },
                     "picture": {
-                      "description": "preset:\u003cid\u003e for a built-in picture (avatar-1 to avatar-8, or dicebear:\u003cstyle\u003e:\u003cseed\u003e), sha256:\u003c64 lower-case hex\u003e of an uploaded picture as it was first uploaded, or empty for none",
+                      "description": "preset:\u003cid\u003e from the profile avatar catalog, sha256:\u003c64 lower-case hex\u003e of an uploaded picture as it was first uploaded, or empty for none",
                       "examples": [
-                        "preset:avatar-3"
+                        "preset:farm-pig"
                       ],
                       "maxLength": 200,
                       "type": "string"
@@ -69130,6 +69441,33 @@
         ],
         "type": "object"
       },
+      "UpNext": {
+        "additionalProperties": false,
+        "properties": {
+          "participant_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "ready_count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "transition_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "transition_id",
+          "starts_at",
+          "ready_count",
+          "participant_count"
+        ],
+        "type": "object"
+      },
       "UpdateConnectionInput": {
         "additionalProperties": false,
         "properties": {
@@ -70096,6 +70434,26 @@
         ],
         "type": "object"
       },
+      "WatchPartyPreparationV3": {
+        "additionalProperties": false,
+        "properties": {
+          "room_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "transition_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "room_id",
+          "transition_id"
+        ],
+        "type": "object"
+      },
       "WatchPlaybackVariant": {
         "additionalProperties": false,
         "properties": {
@@ -71016,6 +71374,9 @@
             "description": "Member watch state and picker rows are computed server-side",
             "type": "boolean"
           },
+          "party_upgrades": {
+            "type": "boolean"
+          },
           "picker": {
             "type": "boolean"
           },
@@ -71054,6 +71415,7 @@
           }
         },
         "required": [
+          "party_upgrades",
           "staged_selection",
           "lobby_ready",
           "connection_replaced",
@@ -71227,9 +71589,23 @@
             },
             "type": "array"
           },
+          "hidden_personal": {
+            "description": "Personal Continue Watching card IDs hidden by this profile in the party picker until new progress.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "members": {
             "items": {
               "$ref": "#/components/schemas/WatchTogetherRoomMember"
+            },
+            "type": "array"
+          },
+          "shared_history": {
+            "description": "Private picks from actual joint viewing, with exact episode or movie cards. Previous rosters are never included.",
+            "items": {
+              "$ref": "#/components/schemas/WatchTogetherPickerEntry"
             },
             "type": "array"
           },
@@ -71264,6 +71640,11 @@
           "next_up": {
             "$ref": "#/components/schemas/WatchTogetherPickerNextUp",
             "description": "For a series: the episode most members would play next"
+          },
+          "resume_position_seconds": {
+            "description": "Shared position on this title. An episode ready to start has no resume position.",
+            "format": "double",
+            "type": "number"
           }
         },
         "required": [
@@ -71350,6 +71731,10 @@
               "guest_play_pause"
             ],
             "type": "string"
+          },
+          "guests_can_seek": {
+            "description": "Explicitly allow guests to seek and skip markers with guest_play_pause. Omission clears this permission.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -71440,6 +71825,9 @@
           "attached_session_id": {
             "type": "string"
           },
+          "auto_advance": {
+            "type": "boolean"
+          },
           "code": {
             "type": "string"
           },
@@ -71453,6 +71841,9 @@
               "guest_play_pause"
             ],
             "type": "string"
+          },
+          "guests_can_seek": {
+            "type": "boolean"
           },
           "host_connected": {
             "type": "boolean"
@@ -71489,6 +71880,13 @@
               "playing"
             ],
             "type": "string"
+          },
+          "preparation_pending": {
+            "type": "boolean"
+          },
+          "resume_position_seconds": {
+            "format": "double",
+            "type": "number"
           },
           "room_id": {
             "description": "Opaque identifier",
@@ -71539,6 +71937,9 @@
           "self_can_manage_room": {
             "type": "boolean"
           },
+          "self_can_seek": {
+            "type": "boolean"
+          },
           "self_ignore_wait": {
             "type": "boolean"
           },
@@ -71548,9 +71949,15 @@
               "guest"
             ],
             "type": "string"
+          },
+          "up_next": {
+            "$ref": "#/components/schemas/UpNext"
           }
         },
         "required": [
+          "self_can_seek",
+          "guests_can_seek",
+          "auto_advance",
           "room_id",
           "phase",
           "playback_state",
@@ -103013,6 +103420,16 @@
             },
             "description": "Not Acceptable"
           },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "412": {
             "content": {
               "application/problem+json": {
@@ -103415,6 +103832,16 @@
               }
             },
             "description": "Request Timeout"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "412": {
             "content": {
@@ -158193,6 +158620,684 @@
           "admin-observability"
         ],
         "x-silo-class": "acting_admin",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/subtitle-jobs": {
+      "get": {
+        "operationId": "listAdminSubtitleJobs",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page size; default 50, maximum 200",
+            "explode": false,
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 50,
+              "description": "Page size; default 50, maximum 200",
+              "examples": [
+                50
+              ],
+              "format": "int64",
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Copy page.next_cursor from the preceding response. Omit it for the first page.",
+            "explode": false,
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "description": "Copy page.next_cursor from the preceding response. Omit it for the first page.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubtitleJobPage"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List active AI subtitle jobs across accounts, oldest ID first.",
+        "tags": [
+          "admin"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/subtitle-jobs/capabilities": {
+      "get": {
+        "operationId": "getAdminSubtitleJobCapabilities",
+        "parameters": [
+          {
+            "description": "Optional first precondition, evaluated before If-None-Match: a tag that does not match the current representation is 412 precondition_failed.",
+            "in": "header",
+            "name": "If-Match",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-None-Match",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubtitleJobCapabilities"
+                }
+              }
+            },
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "The weak, opaque validator of the representation; send it back in If-None-Match to revalidate. If-Match compares strongly and never matches a weak tag, so only If-Match: * passes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "The representation named by If-None-Match is current; no body.",
+            "headers": {
+              "ETag": {
+                "description": "The weak, opaque validator of the representation; send it back in If-None-Match to revalidate. If-Match compares strongly and never matches a weak tag, so only If-Match: * passes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "412": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Precondition Failed",
+            "headers": {
+              "ETag": {
+                "description": "The weak, opaque validator of the representation; send it back in If-None-Match to revalidate. If-Match compares strongly and never matches a weak tag, so only If-Match: * passes.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Discover AI subtitle monitoring and cancellation.",
+        "tags": [
+          "admin"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-conditional": true,
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/subtitle-jobs/history": {
+      "get": {
+        "operationId": "getAdminSubtitleJobHistory",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Rolling 24 hours, 7 days or 30 days by finish time.",
+            "explode": false,
+            "in": "query",
+            "name": "period",
+            "schema": {
+              "default": "day",
+              "description": "Rolling 24 hours, 7 days or 30 days by finish time.",
+              "enum": [
+                "day",
+                "week",
+                "month"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubtitleJobHistory"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read recent AI subtitle outcomes and counts for one rolling period.",
+        "tags": [
+          "admin"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/subtitle-jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "cancelAdminSubtitleJob",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Opaque identifier",
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "description": "Opaque identifier",
+              "examples": [
+                "1"
+              ],
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Request cancellation across accounts. Completion may win the race and earlier output remains.",
+        "tags": [
+          "admin"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-demo-restricted": true,
+        "x-silo-retry-safety": "natural_idempotent",
         "x-silo-service-backed": true
       }
     },
@@ -260232,6 +261337,167 @@
         "x-silo-service-backed": true
       }
     },
+    "/api/v2/profiles/avatar-catalog": {
+      "get": {
+        "operationId": "getAvatarCatalog",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name a profile of the authenticated account.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Preferred BCP 47 language tag for labels. Defaults to English.",
+            "explode": false,
+            "in": "query",
+            "name": "locale",
+            "schema": {
+              "description": "Preferred BCP 47 language tag for labels. Defaults to English.",
+              "examples": [
+                "fr-CA"
+              ],
+              "maxLength": 64,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarCatalog"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List the available profile avatar presets and their localized labels.",
+        "tags": [
+          "profiles"
+        ],
+        "x-silo-class": "profile_scoped",
+        "x-silo-origin-decisions": {
+          "granted_app": {
+            "verdict": "allowed",
+            "reason": "who it is and which profile it acts as"
+          }
+        }
+      }
+    },
     "/api/v2/profiles/household/sessions": {
       "get": {
         "description": "A login session opened by another app the person allowed (its app key was enrolled through a grant) gets only the playback sessions that login session started; every other entry is left out, including a stream with no recorded login session, such as one started through the Jellyfin-compatible or Audiobookshelf-compatible surface. A session the person's own app key opened, and one opened by device sign-in, get every entry.",
@@ -265263,7 +266529,15 @@
                 }
               }
             },
-            "description": "OK"
+            "description": "OK",
+            "headers": {
+              "X-Silo-Discover-Scope": {
+                "schema": {
+                  "description": "Opaque viewer policy marker. Only a matching nonempty marker on a transient error permits keeping previously displayed rows.",
+                  "type": "string"
+                }
+              }
+            }
           },
           "400": {
             "content": {
@@ -265333,7 +266607,15 @@
                 }
               }
             },
-            "description": "Too Many Requests"
+            "description": "Too Many Requests",
+            "headers": {
+              "X-Silo-Discover-Scope": {
+                "description": "Present only after resolving the viewer policy. Compare with the last successful Discover response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "500": {
             "content": {
@@ -265343,7 +266625,15 @@
                 }
               }
             },
-            "description": "Internal Server Error"
+            "description": "Internal Server Error",
+            "headers": {
+              "X-Silo-Discover-Scope": {
+                "description": "Present only after resolving the viewer policy. Compare with the last successful Discover response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "503": {
             "content": {
@@ -265353,7 +266643,15 @@
                 }
               }
             },
-            "description": "Service Unavailable"
+            "description": "Service Unavailable",
+            "headers": {
+              "X-Silo-Discover-Scope": {
+                "description": "Present only after resolving the viewer policy. Compare with the last successful Discover response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -299975,6 +301273,16 @@
             },
             "description": "Conflict"
           },
+          "410": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "The node cannot reproduce the session’s planned keyframe playlist."
+          },
           "422": {
             "content": {
               "text/plain": {
@@ -306531,6 +307839,10 @@
           "keyframe_plan_resume": {
             "type": "boolean"
           },
+          "keyframe_plan_timeline": {
+            "format": "double",
+            "type": "number"
+          },
           "keyframe_planned": {
             "type": "boolean"
           },
@@ -307235,6 +308547,10 @@
           "keyframe_plan_resume": {
             "type": "boolean"
           },
+          "keyframe_plan_timeline": {
+            "format": "double",
+            "type": "number"
+          },
           "keyframe_playlist": {
             "type": "boolean"
           },
@@ -307442,6 +308758,14 @@
           },
           "keyframe_plan_resume": {
             "type": "boolean"
+          },
+          "keyframe_plan_seconds": {
+            "format": "double",
+            "type": "number"
+          },
+          "keyframe_plan_timeline": {
+            "format": "double",
+            "type": "number"
           },
           "keyframe_planned": {
             "type": "boolean"

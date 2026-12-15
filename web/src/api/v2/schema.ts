@@ -6351,6 +6351,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v2/admin/subtitle-jobs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List active AI subtitle jobs across accounts, oldest ID first. */
+    get: operations["listAdminSubtitleJobs"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/subtitle-jobs/{job_id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Request cancellation across accounts. Completion may win the race and earlier output remains. */
+    post: operations["cancelAdminSubtitleJob"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/subtitle-jobs/capabilities": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Discover AI subtitle monitoring and cancellation. */
+    get: operations["getAdminSubtitleJobCapabilities"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/subtitle-jobs/history": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read recent AI subtitle outcomes and counts for one rolling period. */
+    get: operations["getAdminSubtitleJobHistory"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v2/admin/subtitle-providers": {
     parameters: {
       query?: never;
@@ -14177,6 +14245,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v2/profiles/avatar-catalog": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List the available profile avatar presets and their localized labels. */
+    get: operations["getAvatarCatalog"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v2/profiles/household/sessions": {
     parameters: {
       query?: never;
@@ -21754,6 +21839,10 @@ export interface components {
       available: boolean;
       durable_runs: boolean;
       guarded_configuration: boolean;
+      /** @description Mapping updates accept expected_profile_name and check the replacement profile name before saving. */
+      guarded_profile_edits?: boolean;
+      /** @description Run and bulk-run accept mapping_etags to check each destination before queueing. */
+      guarded_runs?: boolean;
       /** Format: int64 */
       max_bulk_mappings: number;
       /**
@@ -21772,6 +21861,8 @@ export interface components {
       state: "available" | "disabled" | "not_configured" | "unsupported";
     };
     AdminHistoryImportMapping: {
+      /** @description Strong validator for this mapping. Send it unchanged in If-Match for updates and deletes. */
+      etag?: string;
       external_user_id: string;
       external_user_name: string;
       /**
@@ -21784,13 +21875,13 @@ export interface components {
        * @example 1
        */
       silo_profile_id: string;
-      /** @description Display name of the target profile; absent when the profile no longer exists */
       silo_profile_name?: string;
       /**
        * @description Opaque identifier
        * @example 1
        */
       silo_user_id: string;
+      silo_username?: string;
       /**
        * @description Opaque identifier
        * @example 1
@@ -21817,6 +21908,8 @@ export interface components {
       source_id: string;
     };
     AdminHistoryImportMappingUpdateInputBody: {
+      /** @description Name of the selected destination profile when reviewed. A mismatch returns 412 without changing the mapping. */
+      expected_profile_name?: string;
       /**
        * @description Opaque identifier
        * @example 1
@@ -21956,6 +22049,8 @@ export interface components {
        * @example 72
        */
       lookback_hours?: number | null;
+      /** @description Strong tags of reviewed mapping rows. Only matching versions can start. A mismatch returns 409 for one run or a failed bulk outcome. Omit to use the latest mappings. */
+      mapping_etags?: string[];
     };
     AdminHistoryImportSource: {
       /** Format: uri-reference */
@@ -28677,6 +28772,75 @@ export interface components {
       /** Format: int64 */
       uploads: number;
     };
+    AdminSubtitleJob: {
+      /** Format: int64 */
+      episode?: number;
+      /**
+       * @description Opaque identifier
+       * @example 1
+       */
+      id: string;
+      /** @enum {string} */
+      kind: "transcribe" | "translate" | "transcribe_translate";
+      /** @description BCP 47 translation target or transcription hint. Empty for automatic detection. */
+      language: string;
+      /**
+       * @description Opaque identifier
+       * @example 1
+       */
+      media_file_id: string;
+      /** Format: double */
+      progress: number;
+      /** @description Requesting account's username, empty if unavailable. */
+      requester: string;
+      /** Format: int64 */
+      season?: number;
+      /** @enum {string} */
+      status: "pending" | "running" | "completed" | "failed";
+      /** @description Movie or series title, empty when unavailable. */
+      title: string;
+      /**
+       * Format: date-time
+       * @description RFC 3339 instant in UTC with millisecond precision
+       */
+      updated_at: string;
+    };
+    AdminSubtitleJobCapabilities: {
+      /** @description Whether the current principal may use the capability */
+      allowed: boolean;
+      available: boolean;
+      /** @description Opaque revision of this document */
+      revision: string;
+      /**
+       * @description Support and configuration state, not health
+       * @enum {string}
+       */
+      state: "available" | "disabled" | "not_configured" | "unsupported";
+    };
+    AdminSubtitleJobHistory: {
+      /** Format: int64 */
+      completed: number;
+      /** Format: int64 */
+      failed: number;
+      /** @description Most requested languages among completed jobs. */
+      languages: components["schemas"]["AdminSubtitleLanguageCount"][];
+      recent: components["schemas"]["AdminSubtitleJob"][];
+    };
+    AdminSubtitleJobPage: {
+      items: components["schemas"]["AdminSubtitleJob"][];
+      page: components["schemas"]["PageInfo"];
+      /**
+       * Format: int64
+       * @description Active jobs across all pages. Present only on the first page, including zero for an empty queue.
+       */
+      total?: number;
+    };
+    AdminSubtitleLanguageCount: {
+      /** Format: int64 */
+      completed: number;
+      /** @description BCP 47 translation target or transcription hint. Empty for automatic detection. */
+      language: string;
+    };
     AdminSubtitleMetadata: {
       /**
        * Format: date-time
@@ -30810,6 +30974,36 @@ export interface components {
       height?: number;
       label: string;
       preserves_source: boolean;
+    };
+    AvatarCatalog: {
+      /** @description Profile avatar categories in display order. */
+      categories: components["schemas"]["AvatarCategory"][];
+    };
+    AvatarCategory: {
+      /** @example animals */
+      id: string;
+      /** @example Animals */
+      label: string;
+      /** @description Presets in display order. */
+      presets: components["schemas"]["AvatarPreset"][];
+    };
+    AvatarPreset: {
+      /**
+       * @description Stable preset ID. Prefix with preset: when saving a profile.
+       * @example farm-cow
+       */
+      id: string;
+      /**
+       * @description Localized accessible name.
+       * @example Cow
+       */
+      label: string;
+      /**
+       * Format: uri-reference
+       * @description Server-relative PNG path.
+       * @example /profile-avatars/farm-cow.png
+       */
+      url: string;
     };
     BrandingCapabilitiesOutputBody: {
       /** @description Whether the current principal may use the capability */
@@ -40692,6 +40886,8 @@ export interface components {
        * @description Selected subtitle track index in the combined inventory. Omitting both subtitle_track_id and subtitle_track_index means subtitles off.
        */
       subtitle_track_index?: number;
+      /** @description Prepare the next Watch Party episode paused. The connected profile, transition and pinned file must match the room. Viewing begins on the first advancing frame after release. */
+      watch_party_preparation?: components["schemas"]["WatchPartyPreparationV3"];
     };
     PlaybackStopBody: {
       /**
@@ -41061,6 +41257,11 @@ export interface components {
        */
       instance: string;
       /**
+       * @description Who ended the session, on playback_session_ended from progress and replan when the server knows. admin: an administrator ended it. no_progress: the server ended it because it made no playback progress. Absent otherwise; more values may be added.
+       * @enum {string}
+       */
+      reason?: "admin" | "no_progress";
+      /**
        * Format: int64
        * @description HTTP status code, equal to the response status
        * @example 422
@@ -41349,17 +41550,17 @@ export interface components {
        */
       require_advisory_age?: boolean;
       /**
-       * @description Defaults to true when omitted
+       * @description Omit to use the new profile default, initially true.
        * @example true
        */
       show_forced_subtitles?: boolean;
       /**
-       * @description Preferred subtitle language: BCP 47 tag or ISO 639 code, any case (en, eng, pt-BR), stored in canonical form; omitted or empty inherits
+       * @description Preferred subtitle language (BCP 47 or ISO 639). Omit to use the new profile default. An empty string selects no language.
        * @example en
        */
       subtitle_language?: string;
       /**
-       * @description Free-form until the vocabulary is ratified (#135); v1 never validated it. Canonical values today: auto, always, off, default, forced_only
+       * @description Subtitle mode (auto, always, off). Omit to use the new profile default. An empty string selects auto.
        * @example auto
        */
       subtitle_mode?: string;
@@ -41700,7 +41901,7 @@ export interface components {
       name: string;
       /**
        * @description preset:<id>, sha256:<hex> naming an upload, or empty
-       * @example preset:avatar-3
+       * @example preset:farm-pig
        */
       picture: string;
       /**
@@ -41749,7 +41950,7 @@ export interface components {
       name: string;
       /**
        * @description preset:<id>, sha256:<hex> naming an upload, or empty
-       * @example preset:avatar-3
+       * @example preset:farm-pig
        */
       picture: string;
       /** @example false */
@@ -41855,8 +42056,8 @@ export interface components {
            */
           name: string;
           /**
-           * @description preset:<id> for a built-in picture (avatar-1 to avatar-8, or dicebear:<style>:<seed>), sha256:<64 lower-case hex> of an uploaded picture as it was first uploaded, or empty for none
-           * @example preset:avatar-3
+           * @description preset:<id> from the profile avatar catalog, sha256:<64 lower-case hex> of an uploaded picture as it was first uploaded, or empty for none
+           * @example preset:farm-pig
            */
           picture: string;
           /** @description Exactly one of set, keep and clear. Members this server does not know are ignored. */
@@ -45237,6 +45438,15 @@ export interface components {
       default_profile_id?: string;
       server_name?: string;
     };
+    UpNext: {
+      /** Format: int64 */
+      participant_count: number;
+      /** Format: int64 */
+      ready_count: number;
+      /** Format: date-time */
+      starts_at: string;
+      transition_id: string;
+    };
     UserCollection: {
       /** @example manual */
       collection_type: string;
@@ -45716,6 +45926,10 @@ export interface components {
        */
       start_seconds: number;
     };
+    WatchPartyPreparationV3: {
+      room_id: string;
+      transition_id: string;
+    };
     WatchPlaybackVariant: {
       /**
        * @description Recommended file_id for this variant (its first part's default_file_id)
@@ -46068,6 +46282,7 @@ export interface components {
       max_member_state_ids: number;
       /** @description Member watch state and picker rows are computed server-side */
       member_state: boolean;
+      party_upgrades: boolean;
       picker: boolean;
       /** @description Opaque revision of this document */
       revision: string;
@@ -46131,7 +46346,11 @@ export interface components {
     WatchTogetherPicker: {
       /** @description Items two or more connected members are mid-way through, most shared first */
       continue_together: components["schemas"]["WatchTogetherPickerEntry"][];
+      /** @description Personal Continue Watching card IDs hidden by this profile in the party picker until new progress. */
+      hidden_personal?: string[];
       members: components["schemas"]["WatchTogetherRoomMember"][];
+      /** @description Private picks from actual joint viewing, with exact episode or movie cards. Previous rosters are never included. */
+      shared_history?: components["schemas"]["WatchTogetherPickerEntry"][];
       /** @description Items on any connected member's watchlist, most shared first */
       watchlist_union: components["schemas"]["WatchTogetherPickerEntry"][];
     };
@@ -46141,6 +46360,11 @@ export interface components {
       members: components["schemas"]["WatchTogetherPickerMember"][];
       /** @description For a series: the episode most members would play next */
       next_up?: components["schemas"]["WatchTogetherPickerNextUp"];
+      /**
+       * Format: double
+       * @description Shared position on this title. An episode ready to start has no resume position.
+       */
+      resume_position_seconds?: number;
     };
     WatchTogetherPickerMember: {
       display_name: string;
@@ -46175,6 +46399,8 @@ export interface components {
     WatchTogetherPolicyInputBody: {
       /** @enum {string} */
       guest_control_policy: "host_only" | "guest_play_pause";
+      /** @description Explicitly allow guests to seek and skip markers with guest_play_pause. Omission clears this permission. */
+      guests_can_seek?: boolean;
     };
     WatchTogetherRoomMember: {
       connected: boolean;
@@ -46205,11 +46431,13 @@ export interface components {
        */
       anchor_updated_at: string;
       attached_session_id?: string;
+      auto_advance: boolean;
       code: string;
       /** Format: int64 */
       generation: number;
       /** @enum {string} */
       guest_control_policy: "host_only" | "guest_play_pause";
+      guests_can_seek: boolean;
       host_connected: boolean;
       invite_path?: string;
       is_paused: boolean;
@@ -46220,6 +46448,9 @@ export interface components {
       phase: "lobby" | "playing" | "ended";
       /** @enum {string} */
       playback_state: "idle" | "waiting" | "paused" | "playing";
+      preparation_pending?: boolean;
+      /** Format: double */
+      resume_position_seconds?: number;
       /**
        * @description Opaque identifier
        * @example 1
@@ -46246,9 +46477,11 @@ export interface components {
       selection_revision: number;
       self_can_control_transport: boolean;
       self_can_manage_room: boolean;
+      self_can_seek: boolean;
       self_ignore_wait: boolean;
       /** @enum {string} */
       self_role: "host" | "guest";
+      up_next?: components["schemas"]["UpNext"];
     };
     WatchTogetherSelectionInputBody: {
       /**
@@ -67416,6 +67649,15 @@ export interface operations {
           "application/problem+json": components["schemas"]["Problem"];
         };
       };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
       /** @description Precondition Failed */
       412: {
         headers: {
@@ -67558,6 +67800,15 @@ export interface operations {
       };
       /** @description Not Acceptable */
       406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };
@@ -104498,6 +104749,465 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AdminTelemetryParity"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  listAdminSubtitleJobs: {
+    parameters: {
+      query?: {
+        /** @description Copy page.next_cursor from the preceding response. Omit it for the first page. */
+        cursor?: string;
+        /** @description Page size; default 50, maximum 200 */
+        limit?: number;
+      };
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminSubtitleJobPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  cancelAdminSubtitleJob: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Opaque identifier */
+        job_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  getAdminSubtitleJobCapabilities: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional first precondition, evaluated before If-None-Match: a tag that does not match the current representation is 412 precondition_failed. */
+        "If-Match"?: string;
+        "If-None-Match"?: string;
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          "Cache-Control"?: string;
+          /** @description The weak, opaque validator of the representation; send it back in If-None-Match to revalidate. If-Match compares strongly and never matches a weak tag, so only If-Match: * passes. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminSubtitleJobCapabilities"];
+        };
+      };
+      /** @description The representation named by If-None-Match is current; no body. */
+      304: {
+        headers: {
+          /** @description The weak, opaque validator of the representation; send it back in If-None-Match to revalidate. If-Match compares strongly and never matches a weak tag, so only If-Match: * passes. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Precondition Failed */
+      412: {
+        headers: {
+          /** @description The weak, opaque validator of the representation; send it back in If-None-Match to revalidate. If-Match compares strongly and never matches a weak tag, so only If-Match: * passes. */
+          ETag?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  getAdminSubtitleJobHistory: {
+    parameters: {
+      query?: {
+        /** @description Rolling 24 hours, 7 days or 30 days by finish time. */
+        period?: "day" | "week" | "month";
+      };
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminSubtitleJobHistory"];
         };
       };
       /** @description Bad Request */
@@ -170094,6 +170804,115 @@ export interface operations {
       };
     };
   };
+  getAvatarCatalog: {
+    parameters: {
+      query?: {
+        /** @description Preferred BCP 47 language tag for labels. Defaults to English. */
+        locale?: string;
+      };
+      header?: {
+        /** @description Optional. When present, it must name a profile of the authenticated account. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AvatarCatalog"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
   listHouseholdSessions: {
     parameters: {
       query?: never;
@@ -171459,6 +172278,7 @@ export interface operations {
       /** @description OK */
       200: {
         headers: {
+          "X-Silo-Discover-Scope"?: string;
           [name: string]: unknown;
         };
         content: {
@@ -171522,6 +172342,8 @@ export interface operations {
       /** @description Too Many Requests */
       429: {
         headers: {
+          /** @description Present only after resolving the viewer policy. Compare with the last successful Discover response. */
+          "X-Silo-Discover-Scope"?: string;
           [name: string]: unknown;
         };
         content: {
@@ -171531,6 +172353,8 @@ export interface operations {
       /** @description Internal Server Error */
       500: {
         headers: {
+          /** @description Present only after resolving the viewer policy. Compare with the last successful Discover response. */
+          "X-Silo-Discover-Scope"?: string;
           [name: string]: unknown;
         };
         content: {
@@ -171540,6 +172364,8 @@ export interface operations {
       /** @description Service Unavailable */
       503: {
         headers: {
+          /** @description Present only after resolving the viewer policy. Compare with the last successful Discover response. */
+          "X-Silo-Discover-Scope"?: string;
           [name: string]: unknown;
         };
         content: {

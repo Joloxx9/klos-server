@@ -3,6 +3,7 @@ package playback
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"time"
 
 	"github.com/Silo-Server/silo-server/internal/httpstream"
@@ -18,6 +19,10 @@ const (
 	// yet: shared progress ends a play only once it is this much older than
 	// NoProgressSessionGrace.
 	SharedProgressMargin = time.Minute
+
+	// ResumeProgressGrace lets the web player use up to two minutes of
+	// buffered HLS at 0.5x, plus the time needed to save the next delivery.
+	ResumeProgressGrace = 4*time.Minute + SharedProgressMargin
 
 	// unheldProgressWindow is how long after its last media or report a session
 	// this server holds no copy of is still tracked. It outlasts the time a
@@ -42,16 +47,18 @@ const SharedProgressSQL = `(CASE WHEN lc.state <> 'stopped' THEN lc.activity_at 
 // the store applies them to its own clock, and server clocks need not agree.
 type SharedProgressStore interface {
 	// SaveProgress records how long ago each session last made progress. It
-	// never moves a play's progress back.
-	SaveProgress(ctx context.Context, ages map[string]time.Duration) error
+	// never moves a play's progress back. Only returned IDs were saved.
+	SaveProgress(ctx context.Context, ages map[string]time.Duration) (map[string]bool, error)
 	// ExpireStalled ends a play that is not Jellyfin's under stopID if no
-	// server has seen it make progress, paused or not, checking and ending it
-	// in one step, and reports whether the play is over: this call ended it,
-	// or it was already stopped. An error or unknown progress keeps it.
+	// server has seen it make progress, checking and ending it in one step,
+	// and reports whether the play is over: this call ended it, or it was
+	// already stopped. An error, a busy attempt or unknown progress keeps it.
+	// If the last accepted sample was a pause, the paused timeout decides that
+	// play (see pausedLeftToTimeout).
 	ExpireStalled(ctx context.Context, sessionID, stopID string) (ended bool, err error)
-	// ProgressAge reports how long ago the play last made progress; ok is
-	// false when that is unknown.
-	ProgressAge(ctx context.Context, sessionID string) (age time.Duration, ok bool, err error)
+	// ProgressAges returns the age of the last progress on any server for
+	// each requested play with known progress.
+	ProgressAges(ctx context.Context, ids []string) (map[string]time.Duration, error)
 }
 
 // SetSharedProgress installs the store that decides whether a stalled play
@@ -114,13 +121,18 @@ func (m *SessionManager) saveProgress() {
 	m.mu.Lock()
 	store := m.sharedProgress
 	now := time.Now()
-	saving := make(map[*savedProgress]time.Time)
+	type pendingSave struct {
+		id       string
+		progress *savedProgress
+		at       time.Time
+	}
+	var saving []pendingSave
 	ages := make(map[string]time.Duration)
 	collect := func(id string, p *savedProgress) {
 		if !p.at.After(p.savedAt) || now.Sub(p.savedAt) < progressSaveInterval {
 			return
 		}
-		saving[p] = p.at
+		saving = append(saving, pendingSave{id, p, p.at})
 		age := max(now.Sub(p.at), 0)
 		if other, ok := ages[id]; !ok || age < other {
 			ages[id] = age
@@ -144,14 +156,17 @@ func (m *SessionManager) saveProgress() {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), stalledClaimTimeout)
 	defer cancel()
-	if err := store.SaveProgress(ctx, ages); err != nil {
+	saved, err := store.SaveProgress(ctx, ages)
+	if err != nil {
 		slog.Warn("could not save playback progress for other servers", "component", "playback", "error", err, "sessions", len(ages))
 		return
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	for p, at := range saving {
-		p.savedAt = at
+	for _, save := range saving {
+		if saved[save.id] {
+			save.progress.savedAt = save.at
+		}
 	}
 }
 
@@ -173,17 +188,20 @@ func (m *SessionManager) idleLocked(s *Session, now time.Time, activeIdle, pause
 // unread lists the sessions whose node delivery could not be read, which are
 // not asked about: a node may be sending them media. The store calls run
 // without the manager's lock. The store's decision is final either way, and
-// SharedProgressMargin covers what this server sees in between.
+// SharedProgressMargin covers what this server sees in between. A copy that
+// says paused is asked too: the store keeps a play whose last accepted sample
+// is a pause, and the copy's own pause state can be stale when the play's
+// reports reach another server.
 func (m *SessionManager) expireStalled(activeIdle, pausedIdle, startupIdle time.Duration, unread map[*Session]bool) map[*Session]bool {
 	m.mu.RLock()
 	store, stopID := m.sharedProgress, m.sharedProgressStopID
 	now := time.Now()
-	candidates := make(map[*Session]string)
+	candidates := make(map[string]*Session)
 	if store != nil {
 		for id, s := range m.sessions {
 			if !s.IsJellyfinCompat && !unread[s] && playbackStalled(s, now, NoProgressSessionGrace) &&
 				!m.idleLocked(s, now, activeIdle, pausedIdle, startupIdle) {
-				candidates[s] = id
+				candidates[id] = s
 			}
 		}
 	}
@@ -193,16 +211,76 @@ func (m *SessionManager) expireStalled(activeIdle, pausedIdle, startupIdle time.
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), stalledClaimTimeout)
 	defer cancel()
-	over := make(map[*Session]bool, len(candidates))
-	for s, id := range candidates {
+	ids := make([]string, 0, len(candidates))
+	for id := range candidates {
+		ids = append(ids, id)
+	}
+	if filter, ok := store.(interface {
+		StalledCandidates(context.Context, []string) ([]string, error)
+	}); ok {
+		filtered, err := filter.StalledCandidates(ctx, ids)
+		if err != nil {
+			slog.Warn("could not select stalled playback sessions", "component", "playback", "error", err)
+			return nil
+		}
+		ids = filtered
+	}
+	over := make(map[*Session]bool, len(ids))
+	for _, id := range ids {
+		if ctx.Err() != nil {
+			break
+		}
 		ended, err := store.ExpireStalled(ctx, id, stopID(id))
 		if err != nil {
 			slog.Warn("could not check a stalled playback session; keeping it", "component", "playback", "error", err, "session", id, "playback_session_id", id)
 			continue
 		}
-		over[s] = ended
+		over[candidates[id]] = ended
 	}
 	return over
+}
+
+// refreshSharedProgress keeps a held stream counted when a different API
+// server is delivering its media. Start a minute before slot release, leaving
+// time for the next sweep. Admission itself never waits for a database read.
+func (m *SessionManager) refreshSharedProgress() {
+	m.mu.RLock()
+	store := m.sharedProgress
+	now := time.Now()
+	var ids []string
+	if store != nil {
+		for id, s := range m.sessions {
+			if playbackStalled(s, now, NoProgressSlotGrace-SharedProgressMargin) {
+				ids = append(ids, id)
+			}
+		}
+	}
+	m.mu.RUnlock()
+	if len(ids) == 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), stalledClaimTimeout)
+	defer cancel()
+	// Session map keys are unique. Each play has its own clock, so separate
+	// batches can read independent snapshots under the same sweep deadline.
+	const batchSize = 256
+	for batch := range slices.Chunk(ids, batchSize) {
+		readAt := time.Now()
+		ages, err := store.ProgressAges(ctx, batch)
+		if err != nil {
+			slog.Warn("could not refresh shared playback progress", "component", "playback", "error", err)
+			return
+		}
+		m.mu.Lock()
+		for id, age := range ages {
+			// Never send the shared clock back as a fresh local observation.
+			at := readAt.Add(-max(age, 0))
+			if s := m.sessions[id]; s != nil && at.After(s.LastPlaybackAt) {
+				s.LastPlaybackAt = at
+			}
+		}
+		m.mu.Unlock()
+	}
 }
 
 // SharedProgressAt is when the play last made progress on any server, on this
@@ -217,7 +295,8 @@ func (m *SessionManager) SharedProgressAt(ctx context.Context, sessionID string)
 	}
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Second)
 	defer cancel()
-	age, ok, err := store.ProgressAge(ctx, sessionID)
+	ages, err := store.ProgressAges(ctx, []string{sessionID})
+	age, ok := ages[sessionID]
 	if err != nil {
 		slog.WarnContext(ctx, "could not read a rebuilt playback session's progress", "component", "playback", "error", err, "session", sessionID, "playback_session_id", sessionID)
 	}

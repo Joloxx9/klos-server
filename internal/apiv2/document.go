@@ -643,6 +643,7 @@ func registerAll(reg *Registry) {
 	registerAdminSections(reg)
 	registerAdminPolicy(reg)
 	registerAdminTasks(reg)
+	registerAdminSubtitleJobs(reg)
 	registerAdminSystem(reg)
 	registerAdminHardwareAcceleration(reg)
 	registerAdminPluginRepositories(reg)

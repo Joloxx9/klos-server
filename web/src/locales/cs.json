@@ -2247,6 +2247,12 @@
       "value": "Kráva"
     }
   ],
+  "profiles.farm.crop_duster": [
+    {
+      "type": 0,
+      "value": "Práškovací letadlo"
+    }
+  ],
   "profiles.farm.dev": [
     {
       "type": 0,
@@ -2259,10 +2265,28 @@
       "value": "Osel"
     }
   ],
+  "profiles.farm.doubtful_farmer": [
+    {
+      "type": 0,
+      "value": "Pochybující farmář"
+    }
+  ],
   "profiles.farm.duck": [
     {
       "type": 0,
       "value": "Kachna"
+    }
+  ],
+  "profiles.farm.excited_puppy": [
+    {
+      "type": 0,
+      "value": "Nadšené štěně"
+    }
+  ],
+  "profiles.farm.farm_quad": [
+    {
+      "type": 0,
+      "value": "Farmářská čtyřkolka"
     }
   ],
   "profiles.farm.farmers": [
@@ -2283,10 +2307,34 @@
       "value": "Koza"
     }
   ],
+  "profiles.farm.greenhouse": [
+    {
+      "type": 0,
+      "value": "Skleník"
+    }
+  ],
+  "profiles.farm.grinning_farmer": [
+    {
+      "type": 0,
+      "value": "Rozchechtaný farmář"
+    }
+  ],
+  "profiles.farm.grumpy_llama": [
+    {
+      "type": 0,
+      "value": "Mrzutá lama"
+    }
+  ],
   "profiles.farm.hana": [
     {
       "type": 0,
       "value": "Hana se žlutým kšiltem"
+    }
+  ],
+  "profiles.farm.happy_frog": [
+    {
+      "type": 0,
+      "value": "Veselá žába"
     }
   ],
   "profiles.farm.harvest": [
@@ -2307,6 +2355,18 @@
       "value": "Slepice"
     }
   ],
+  "profiles.farm.highland_calf": [
+    {
+      "type": 0,
+      "value": "Tele skotského náhorního skotu"
+    }
+  ],
+  "profiles.farm.honking_goose": [
+    {
+      "type": 0,
+      "value": "Kejhající husa"
+    }
+  ],
   "profiles.farm.horse": [
     {
       "type": 0,
@@ -2323,6 +2383,24 @@
     {
       "type": 0,
       "value": "Kit v petrolejové čepici"
+    }
+  ],
+  "profiles.farm.laughing_cow": [
+    {
+      "type": 0,
+      "value": "Smějící se kráva"
+    }
+  ],
+  "profiles.farm.laughing_farmer": [
+    {
+      "type": 0,
+      "value": "Smějící se farmář"
+    }
+  ],
+  "profiles.farm.laughing_horse": [
+    {
+      "type": 0,
+      "value": "Smějící se kůň"
     }
   ],
   "profiles.farm.loader": [
@@ -2367,6 +2445,18 @@
       "value": "Mei se stříbrnými vlasy"
     }
   ],
+  "profiles.farm.milk_tanker": [
+    {
+      "type": 0,
+      "value": "Cisterna na mléko"
+    }
+  ],
+  "profiles.farm.nervous_raccoon": [
+    {
+      "type": 0,
+      "value": "Nervózní mýval"
+    }
+  ],
   "profiles.farm.otis": [
     {
       "type": 0,
@@ -2385,6 +2475,18 @@
       "value": "Prase"
     }
   ],
+  "profiles.farm.produce_stand": [
+    {
+      "type": 0,
+      "value": "Stánek s ovocem a zeleninou"
+    }
+  ],
+  "profiles.farm.proud_turkey": [
+    {
+      "type": 0,
+      "value": "Pyšný krocan"
+    }
+  ],
   "profiles.farm.pumpkin": [
     {
       "type": 0,
@@ -2395,6 +2497,12 @@
     {
       "type": 0,
       "value": "Králík"
+    }
+  ],
+  "profiles.farm.red_tractor": [
+    {
+      "type": 0,
+      "value": "Červený traktor"
     }
   ],
   "profiles.farm.rosa": [
@@ -2427,6 +2535,60 @@
       "value": "Obilné silo"
     }
   ],
+  "profiles.farm.skeptical_farmer": [
+    {
+      "type": 0,
+      "value": "Nedůvěřivý farmář"
+    }
+  ],
+  "profiles.farm.skeptical_owl": [
+    {
+      "type": 0,
+      "value": "Nedůvěřivá sova"
+    }
+  ],
+  "profiles.farm.sleeping_sheep": [
+    {
+      "type": 0,
+      "value": "Spící ovce"
+    }
+  ],
+  "profiles.farm.sleepy_duckling": [
+    {
+      "type": 0,
+      "value": "Ospalé káčátko"
+    }
+  ],
+  "profiles.farm.smiling_farmer": [
+    {
+      "type": 0,
+      "value": "Usměvavý farmář"
+    }
+  ],
+  "profiles.farm.smirking_fox": [
+    {
+      "type": 0,
+      "value": "Ušklíbající se liška"
+    }
+  ],
+  "profiles.farm.startled_hen": [
+    {
+      "type": 0,
+      "value": "Vylekaná slepice"
+    }
+  ],
+  "profiles.farm.startled_rabbit": [
+    {
+      "type": 0,
+      "value": "Vylekaný králík"
+    }
+  ],
+  "profiles.farm.surprised_farmer": [
+    {
+      "type": 0,
+      "value": "Překvapený farmář"
+    }
+  ],
   "profiles.farm.tala": [
     {
       "type": 0,
@@ -2439,10 +2601,40 @@
       "value": "Traktor"
     }
   ],
+  "profiles.farm.water_tower": [
+    {
+      "type": 0,
+      "value": "Vodárenská věž"
+    }
+  ],
+  "profiles.farm.watermill": [
+    {
+      "type": 0,
+      "value": "Vodní mlýn"
+    }
+  ],
+  "profiles.farm.whistling_farmer": [
+    {
+      "type": 0,
+      "value": "Pískající si farmář"
+    }
+  ],
   "profiles.farm.windmill": [
     {
       "type": 0,
       "value": "Větrný mlýn"
+    }
+  ],
+  "profiles.farm.winking_farmer": [
+    {
+      "type": 0,
+      "value": "Pomrkávající farmář"
+    }
+  ],
+  "profiles.farm.winking_pig": [
+    {
+      "type": 0,
+      "value": "Pomrkávající prase"
     }
   ],
   "requests.error.create": [
@@ -91376,6 +91568,18 @@
       "value": "Ukládat do knihovny"
     }
   ],
+  "web.admin.settings.playback.newProfileSubtitles.description": [
+    {
+      "type": 0,
+      "value": "Vyberte, jak titulky vypadají a kdy se zobrazují. Stávající profily si ponechají svá nastavení."
+    }
+  ],
+  "web.admin.settings.playback.newProfileSubtitles.heading": [
+    {
+      "type": 0,
+      "value": "Titulky pro nové profily"
+    }
+  ],
   "web.admin.settings.playback.pausedPlayback.group": [
     {
       "type": 0,
@@ -104720,6 +104924,150 @@
     {
       "type": 0,
       "value": "ID uživatele"
+    }
+  ],
+  "web.admin.subtitleJobs.auto": [
+    {
+      "type": 0,
+      "value": "Automaticky"
+    }
+  ],
+  "web.admin.subtitleJobs.both": [
+    {
+      "type": 0,
+      "value": "Přepis a překlad"
+    }
+  ],
+  "web.admin.subtitleJobs.cancel": [
+    {
+      "type": 0,
+      "value": "Zrušit úlohu titulků pro titul "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "web.admin.subtitleJobs.cancelError": [
+    {
+      "type": 0,
+      "value": "Úlohu titulků se nepodařilo zrušit."
+    }
+  ],
+  "web.admin.subtitleJobs.completed": [
+    {
+      "type": 0,
+      "value": "Dokončeno"
+    }
+  ],
+  "web.admin.subtitleJobs.day": [
+    {
+      "type": 0,
+      "value": "Posledních 24 hodin"
+    }
+  ],
+  "web.admin.subtitleJobs.empty": [
+    {
+      "type": 0,
+      "value": "V tomto období nejsou žádné dokončené ani neúspěšné úlohy."
+    }
+  ],
+  "web.admin.subtitleJobs.failed": [
+    {
+      "type": 0,
+      "value": "Selhalo"
+    }
+  ],
+  "web.admin.subtitleJobs.file": [
+    {
+      "type": 0,
+      "value": "Soubor "
+    },
+    {
+      "type": 1,
+      "value": "id"
+    }
+  ],
+  "web.admin.subtitleJobs.historyError": [
+    {
+      "type": 0,
+      "value": "Historii úloh titulků se nepodařilo načíst."
+    }
+  ],
+  "web.admin.subtitleJobs.languages": [
+    {
+      "type": 0,
+      "value": "Nejčastější jazyky podle dokončených úloh"
+    }
+  ],
+  "web.admin.subtitleJobs.loadError": [
+    {
+      "type": 0,
+      "value": "Úlohy titulků se nepodařilo načíst."
+    }
+  ],
+  "web.admin.subtitleJobs.month": [
+    {
+      "type": 0,
+      "value": "Posledních 30 dní"
+    }
+  ],
+  "web.admin.subtitleJobs.more": [
+    {
+      "type": 0,
+      "value": "Zobrazit další úlohy"
+    }
+  ],
+  "web.admin.subtitleJobs.period": [
+    {
+      "type": 0,
+      "value": "Období"
+    }
+  ],
+  "web.admin.subtitleJobs.recent": [
+    {
+      "type": 0,
+      "value": "Nedávné úlohy"
+    }
+  ],
+  "web.admin.subtitleJobs.requester": [
+    {
+      "type": 0,
+      "value": "Žadatel: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "web.admin.subtitleJobs.title": [
+    {
+      "type": 0,
+      "value": "Úlohy AI titulků"
+    }
+  ],
+  "web.admin.subtitleJobs.transcribe": [
+    {
+      "type": 0,
+      "value": "Přepis"
+    }
+  ],
+  "web.admin.subtitleJobs.translate": [
+    {
+      "type": 0,
+      "value": "Překlad"
+    }
+  ],
+  "web.admin.subtitleJobs.unknownRequester": [
+    {
+      "type": 0,
+      "value": "Neznámý žadatel"
+    }
+  ],
+  "web.admin.subtitleJobs.week": [
+    {
+      "type": 0,
+      "value": "Posledních 7 dní"
     }
   ],
   "web.admin.subtitles.page.loadFailed": [
@@ -118824,6 +119172,20 @@
       "value": "Schválit přihlášení"
     }
   ],
+  "web.auth.appCode.accountOnServer": [
+    {
+      "type": 1,
+      "value": "account"
+    },
+    {
+      "type": 0,
+      "value": " na serveru "
+    },
+    {
+      "type": 1,
+      "value": "server"
+    }
+  ],
   "web.auth.appCode.code": [
     {
       "type": 0,
@@ -118866,6 +119228,12 @@
       "value": "Stiskněte Otevřít Silo a pokračujte v aplikaci Silo na tomto zařízení. Pokud aplikaci nemáte nainstalovanou, nainstalujte ji, vraťte se na tuto kartu a znovu stiskněte Otevřít Silo."
     }
   ],
+  "web.auth.appCode.manual": [
+    {
+      "type": 0,
+      "value": "Zadat kód ručně"
+    }
+  ],
   "web.auth.appCode.noScanCode": [
     {
       "type": 0,
@@ -118876,6 +119244,12 @@
     {
       "type": 0,
       "value": "Otevřít Silo"
+    }
+  ],
+  "web.auth.appCode.otherDevice": [
+    {
+      "type": 0,
+      "value": "Místo toho naskenovat nebo zadat kód"
     }
   ],
   "web.auth.appCode.renew": [
@@ -118900,6 +119274,18 @@
     {
       "type": 0,
       "value": "Naskenujte ho skenerem v aplikaci Silo, nebo níže zadejte či zkopírujte adresu serveru a kód."
+    }
+  ],
+  "web.auth.appCode.scanJoin": [
+    {
+      "type": 0,
+      "value": "Naskenujte kód v aplikaci Silo a vytvořte si účet. Kdokoli s tímto kódem se může připojit místo vás. Uchovejte ho v soukromí."
+    }
+  ],
+  "web.auth.appCode.scanSession": [
+    {
+      "type": 0,
+      "value": "Naskenujte kód v aplikaci Silo a přihlaste se. Kdokoli s tímto kódem se může přihlásit k tomuto účtu. Uchovejte ho v soukromí."
     }
   ],
   "web.auth.appCode.serverAddress": [
@@ -181166,7 +181552,7 @@
   "web.settings.signInAgain.manageDevices": [
     {
       "type": 0,
-      "value": "Chcete-li spravovat svá zařízení, přihlaste se znovu"
+      "value": "Chcete-li zde pokračovat ve sledování, spravujte svá zařízení v aplikaci Silo, nebo se k tomuto serveru přihlaste v anonymním okně prohlížeče."
     }
   ],
   "web.settings.signInAgain.useApp": [

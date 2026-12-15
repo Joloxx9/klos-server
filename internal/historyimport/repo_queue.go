@@ -90,8 +90,13 @@ func (r *Repository) EnqueueAdminRun(ctx context.Context, mappingID int, opts Ad
 	if sourceID != lockedSourceID {
 		return nil, ErrRunConfigurationChanged
 	}
-	// Refuse a mapping whose target profile is gone, and hold it until commit.
-	if err = lockMappingTarget(ctx, tx, userID, profileID); err != nil {
+	if opts.Guard != nil {
+		mapping := UserMapping{ID: mappingID, SourceID: sourceID, SiloUserID: userID, SiloProfileID: profileID, ExternalUserID: externalID, Revision: mappingRevision}
+		if err := checkMappingGuard(ctx, tx, &mapping, opts.Guard); err != nil {
+			return nil, err
+		}
+	} else if err := lockMappingTarget(ctx, tx, userID, profileID, true); err != nil {
+		// The run insert would otherwise wait on these foreign keys.
 		return nil, err
 	}
 	var active bool

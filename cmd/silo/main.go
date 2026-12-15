@@ -161,6 +161,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/watchlist"
 	"github.com/Silo-Server/silo-server/internal/watchstate"
 	"github.com/Silo-Server/silo-server/internal/watchsync"
+	"github.com/Silo-Server/silo-server/internal/watchtogether"
 	"github.com/Silo-Server/silo-server/internal/worker"
 	"github.com/Silo-Server/silo-server/internal/workmetrics"
 	"github.com/Silo-Server/silo-server/migrations"
@@ -2823,7 +2824,11 @@ func main() {
 				DataDir:     "/var/lib/silo/userdb",
 			}
 			pool := userdb.NewUserDBPool(poolConfig)
-			userStoreProvider = userdb.NewSQLiteProvider(pool)
+			sqlite := userdb.NewSQLiteProvider(pool).WithProfileDefaults(settingsRepo)
+			if deps.DB != nil {
+				sqlite.WithPartyCleanup(appCtx, watchtogether.NewRepository(deps.DB))
+			}
+			userStoreProvider = sqlite
 			slog.Info("user store initialized", "backend", "sqlite", "max_open", poolConfig.MaxOpen)
 		default: // "postgres"
 			// The stores judge a setting edit on the effective value the
@@ -4628,7 +4633,7 @@ func main() {
 			// Image writes for Jellyfin poster managers go through the native
 			// admin image and collection handlers.
 			if imageSvc, ok := deps.MetadataService.(handlers.ImageService); ok && deps.PluginImageResolver != nil {
-				itemImages := handlers.NewAdminImageHandler(itemRepo, seasonRepo, episodeRepo, &handlers.PoolFolderLookup{Pool: deps.DB}, imageSvc, deps.PluginImageResolver, detailSvc, providerIDRepo)
+				itemImages := handlers.NewAdminImageHandler(itemRepo, seasonRepo, episodeRepo, &handlers.PoolFolderLookup{Pool: deps.DB}, imageSvc, deps.PluginImageResolver, detailSvc)
 				itemImages.EventsHub = deps.EventsHub
 				itemImages.EventBus = deps.EventBus
 				editor := &compatArtworkEditor{items: itemImages, resolver: deps.PluginImageResolver}

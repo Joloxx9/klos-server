@@ -3,6 +3,8 @@ package playback
 import (
 	"context"
 	"errors"
+	"slices"
+	"strconv"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -16,12 +18,17 @@ type fakeSharedProgress struct {
 	saved   []map[string]time.Duration
 	saveErr error
 	age     time.Duration
+	maxRead int
 	onAsk   func()
 }
 
-func (f *fakeSharedProgress) SaveProgress(_ context.Context, ages map[string]time.Duration) error {
+func (f *fakeSharedProgress) SaveProgress(_ context.Context, ages map[string]time.Duration) (map[string]bool, error) {
 	f.saved = append(f.saved, ages)
-	return f.saveErr
+	saved := make(map[string]bool, len(ages))
+	for id := range ages {
+		saved[id] = true
+	}
+	return saved, f.saveErr
 }
 
 func (f *fakeSharedProgress) ExpireStalled(_ context.Context, sessionID, stopID string) (bool, error) {
@@ -32,8 +39,17 @@ func (f *fakeSharedProgress) ExpireStalled(_ context.Context, sessionID, stopID 
 	return f.ended, f.err
 }
 
-func (f *fakeSharedProgress) ProgressAge(context.Context, string) (time.Duration, bool, error) {
-	return f.age, f.age > 0, f.err
+func (f *fakeSharedProgress) ProgressAges(_ context.Context, ids []string) (map[string]time.Duration, error) {
+	if f.maxRead > 0 && len(ids) > f.maxRead {
+		return nil, errors.New("progress read exceeds batch limit")
+	}
+	ages := make(map[string]time.Duration)
+	if f.age > 0 {
+		for _, id := range ids {
+			ages[id] = f.age
+		}
+	}
+	return ages, f.err
 }
 
 func useSharedProgress(manager *SessionManager, store SharedProgressStore) {
@@ -139,18 +155,24 @@ func TestMediaForASessionHeldElsewhereIsShared(t *testing.T) {
 	})
 }
 
-// A paused play is checked like any other. Plays whose contact stopped and
-// Jellyfin plays have their own checks, so this one must not be asked.
+// Native plays in contact are asked about, paused or not: the store judges a
+// pause by the attempt's last sample, since this copy's can be stale. Plays
+// whose contact stopped and Jellyfin plays have their own checks, so those must
+// not be asked.
 func TestSharedProgressIsAskedAboutNativePlaysInContact(t *testing.T) {
 	manager := NewSessionManager(0, 0)
 	store := &fakeSharedProgress{}
 	useSharedProgress(manager, store)
+	playing := startPlaybackTestSession(t, manager, 1, "profile", 1, PlayTranscode)
 	paused := startPlaybackTestSession(t, manager, 1, "profile", 1, PlayTranscode)
 	compat := startPlaybackTestSession(t, manager, 1, "profile", 1, PlayTranscode)
 	compat.IsJellyfinCompat = true
 	quiet := startPlaybackTestSession(t, manager, 1, "profile", 1, PlayTranscode)
-	for _, session := range []*Session{paused, compat, quiet} {
+	for _, session := range []*Session{playing, paused, compat, quiet} {
 		stallPlaybackTestSession(manager, session.ID, NoProgressSessionGrace+time.Minute)
+	}
+	if err := manager.UpdateProgress(playing.ID, 43, false); err != nil {
+		t.Fatal(err)
 	}
 	if err := manager.UpdateProgress(paused.ID, 43, true); err != nil {
 		t.Fatal(err)
@@ -160,11 +182,13 @@ func TestSharedProgressIsAskedAboutNativePlaysInContact(t *testing.T) {
 	manager.mu.Unlock()
 
 	manager.CleanStale()
-	if len(store.asked) != 1 || store.asked[0] != paused.ID+" stop" {
-		t.Fatalf("asked about %v, want only the paused play", store.asked)
+	if len(store.asked) != 2 || !slices.Contains(store.asked, playing.ID+" stop") || !slices.Contains(store.asked, paused.ID+" stop") {
+		t.Fatalf("asked about %v, want the playing and the paused play", store.asked)
 	}
-	if _, err := manager.GetSession(paused.ID); err != nil {
-		t.Fatalf("the paused play was removed though another server sent it media: %v", err)
+	for _, kept := range []*Session{playing, paused} {
+		if _, err := manager.GetSession(kept.ID); err != nil {
+			t.Fatalf("play %s was removed though the store kept it: %v", kept.ID, err)
+		}
 	}
 	if _, err := manager.GetSession(quiet.ID); err == nil {
 		t.Fatal("the play whose contact stopped was kept")
@@ -272,5 +296,83 @@ func TestNodeContactIsNotPlaybackProgress(t *testing.T) {
 	manager.CleanStale()
 	if got := progressClock(manager, session.ID); !got.Equal(delivery.Media) || len(store.saved) != 1 {
 		t.Fatalf("progress clock = %v, want the media's %v saved once, not %v", got, delivery.Media, store.saved)
+	}
+}
+
+// Reports on another server can keep the attempt alive after this server
+// drops its idle copy. Rebuilding it must not turn a retry into progress.
+func TestRepeatedSegmentAfterIdleReconstruction(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := NewSessionManager(0, 0)
+		store := &fakeSharedProgress{}
+		useSharedProgress(manager, store)
+		session := startPlaybackTestSession(t, manager, 1, "profile", 1, PlayTranscode)
+		manager.TouchPlayback(session.ID, 7)
+		manager.CleanStale()
+		time.Sleep(3 * time.Minute) //nolint:forbidigo // synctest advances the local idle clock
+		if expired := manager.CleanStale(); len(expired) != 1 {
+			t.Fatal("local copy did not expire")
+		}
+		_, err := manager.RegisterReconstructedWithLimits(t.Context(), &Session{
+			ID: session.ID, UserID: 1, PlayMethod: PlayTranscode, LastPlaybackAt: session.LastPlaybackAt,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		manager.TouchPlayback(session.ID, 7)
+		manager.CleanStale()
+		if len(store.saved) != 1 {
+			t.Fatalf("same segment saved as fresh progress after reconstruction: %v", store.saved)
+		}
+		manager.TouchPlayback(session.ID, 8)
+		manager.CleanStale()
+		if len(store.saved) != 2 {
+			t.Fatal("new segment did not advance progress")
+		}
+	})
+}
+
+// A Jellyfin client can keep reporting to one server while another relays
+// the media without holding a copy. The holder must still count the play.
+func TestSharedMediaKeepsHeldStreamSlot(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		manager := NewSessionManager(1, 0)
+		store := &fakeSharedProgress{age: time.Minute}
+		useSharedProgress(manager, store)
+		session := startPlaybackTestSession(t, manager, 1, "profile", 1, PlayTranscode)
+		session.IsJellyfinCompat = true
+		sweep := func() {
+			time.Sleep(NoProgressSlotGrace) //nolint:forbidigo // simulated time without local delivery
+			if err := manager.TouchActivity(session.ID); err != nil {
+				t.Fatal(err)
+			}
+			manager.CleanStale()
+		}
+		sweep()
+		if got := manager.ActiveCount(1); got != 1 {
+			t.Fatalf("held streams with recent delivery on another server = %d, want 1", got)
+		}
+		store.age += NoProgressSlotGrace
+		sweep()
+		if got := manager.ActiveCount(1); got != 0 || len(store.saved) != 0 {
+			t.Fatalf("after delivery stopped: held streams = %d, echoed progress = %v", got, store.saved)
+		}
+	})
+}
+
+// A large sweep must still refresh plays beyond the first page.
+func TestSharedProgressReadsBoundedBatches(t *testing.T) {
+	manager := NewSessionManager(0, 0)
+	useSharedProgress(manager, &fakeSharedProgress{age: time.Minute, maxRead: 256})
+	now := time.Now()
+	for i := range 513 {
+		id := strconv.Itoa(i)
+		manager.sessions[id] = &Session{ID: id, LastPlaybackAt: now.Add(-NoProgressSlotGrace)}
+	}
+	manager.refreshSharedProgress()
+	for id, s := range manager.sessions {
+		if s.LastPlaybackAt.Before(now.Add(-time.Minute)) {
+			t.Fatalf("session %s lost its slot despite recent shared progress", id)
+		}
 	}
 }

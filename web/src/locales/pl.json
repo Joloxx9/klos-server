@@ -2247,6 +2247,12 @@
       "value": "Krowa"
     }
   ],
+  "profiles.farm.crop_duster": [
+    {
+      "type": 0,
+      "value": "Samolot rolniczy"
+    }
+  ],
   "profiles.farm.dev": [
     {
       "type": 0,
@@ -2259,10 +2265,28 @@
       "value": "Osioł"
     }
   ],
+  "profiles.farm.doubtful_farmer": [
+    {
+      "type": 0,
+      "value": "Niepewny rolnik"
+    }
+  ],
   "profiles.farm.duck": [
     {
       "type": 0,
       "value": "Kaczka"
+    }
+  ],
+  "profiles.farm.excited_puppy": [
+    {
+      "type": 0,
+      "value": "Podekscytowany szczeniak"
+    }
+  ],
+  "profiles.farm.farm_quad": [
+    {
+      "type": 0,
+      "value": "Quad rolniczy"
     }
   ],
   "profiles.farm.farmers": [
@@ -2283,10 +2307,34 @@
       "value": "Koza"
     }
   ],
+  "profiles.farm.greenhouse": [
+    {
+      "type": 0,
+      "value": "Szklarnia"
+    }
+  ],
+  "profiles.farm.grinning_farmer": [
+    {
+      "type": 0,
+      "value": "Szeroko uśmiechnięty rolnik"
+    }
+  ],
+  "profiles.farm.grumpy_llama": [
+    {
+      "type": 0,
+      "value": "Zrzędliwa lama"
+    }
+  ],
   "profiles.farm.hana": [
     {
       "type": 0,
       "value": "Hana w żółtym daszku"
+    }
+  ],
+  "profiles.farm.happy_frog": [
+    {
+      "type": 0,
+      "value": "Wesoła żaba"
     }
   ],
   "profiles.farm.harvest": [
@@ -2307,6 +2355,18 @@
       "value": "Kura"
     }
   ],
+  "profiles.farm.highland_calf": [
+    {
+      "type": 0,
+      "value": "Cielę rasy highland"
+    }
+  ],
+  "profiles.farm.honking_goose": [
+    {
+      "type": 0,
+      "value": "Gęgająca gęś"
+    }
+  ],
   "profiles.farm.horse": [
     {
       "type": 0,
@@ -2323,6 +2383,24 @@
     {
       "type": 0,
       "value": "Kit w turkusowej czapce"
+    }
+  ],
+  "profiles.farm.laughing_cow": [
+    {
+      "type": 0,
+      "value": "Śmiejąca się krowa"
+    }
+  ],
+  "profiles.farm.laughing_farmer": [
+    {
+      "type": 0,
+      "value": "Śmiejący się rolnik"
+    }
+  ],
+  "profiles.farm.laughing_horse": [
+    {
+      "type": 0,
+      "value": "Śmiejący się koń"
     }
   ],
   "profiles.farm.loader": [
@@ -2367,6 +2445,18 @@
       "value": "Mei ze srebrnymi włosami"
     }
   ],
+  "profiles.farm.milk_tanker": [
+    {
+      "type": 0,
+      "value": "Cysterna do mleka"
+    }
+  ],
+  "profiles.farm.nervous_raccoon": [
+    {
+      "type": 0,
+      "value": "Zdenerwowany szop pracz"
+    }
+  ],
   "profiles.farm.otis": [
     {
       "type": 0,
@@ -2385,6 +2475,18 @@
       "value": "Świnia"
     }
   ],
+  "profiles.farm.produce_stand": [
+    {
+      "type": 0,
+      "value": "Stragan z owocami i warzywami"
+    }
+  ],
+  "profiles.farm.proud_turkey": [
+    {
+      "type": 0,
+      "value": "Dumny indyk"
+    }
+  ],
   "profiles.farm.pumpkin": [
     {
       "type": 0,
@@ -2395,6 +2497,12 @@
     {
       "type": 0,
       "value": "Królik"
+    }
+  ],
+  "profiles.farm.red_tractor": [
+    {
+      "type": 0,
+      "value": "Czerwony traktor"
     }
   ],
   "profiles.farm.rosa": [
@@ -2427,6 +2535,60 @@
       "value": "Silos zbożowy"
     }
   ],
+  "profiles.farm.skeptical_farmer": [
+    {
+      "type": 0,
+      "value": "Sceptyczny rolnik"
+    }
+  ],
+  "profiles.farm.skeptical_owl": [
+    {
+      "type": 0,
+      "value": "Sceptyczna sowa"
+    }
+  ],
+  "profiles.farm.sleeping_sheep": [
+    {
+      "type": 0,
+      "value": "Śpiąca owca"
+    }
+  ],
+  "profiles.farm.sleepy_duckling": [
+    {
+      "type": 0,
+      "value": "Senne kaczątko"
+    }
+  ],
+  "profiles.farm.smiling_farmer": [
+    {
+      "type": 0,
+      "value": "Uśmiechnięty rolnik"
+    }
+  ],
+  "profiles.farm.smirking_fox": [
+    {
+      "type": 0,
+      "value": "Chytrze uśmiechnięty lis"
+    }
+  ],
+  "profiles.farm.startled_hen": [
+    {
+      "type": 0,
+      "value": "Spłoszona kura"
+    }
+  ],
+  "profiles.farm.startled_rabbit": [
+    {
+      "type": 0,
+      "value": "Spłoszony królik"
+    }
+  ],
+  "profiles.farm.surprised_farmer": [
+    {
+      "type": 0,
+      "value": "Zaskoczony rolnik"
+    }
+  ],
   "profiles.farm.tala": [
     {
       "type": 0,
@@ -2439,10 +2601,40 @@
       "value": "Traktor"
     }
   ],
+  "profiles.farm.water_tower": [
+    {
+      "type": 0,
+      "value": "Wieża ciśnień"
+    }
+  ],
+  "profiles.farm.watermill": [
+    {
+      "type": 0,
+      "value": "Młyn wodny"
+    }
+  ],
+  "profiles.farm.whistling_farmer": [
+    {
+      "type": 0,
+      "value": "Gwiżdżący rolnik"
+    }
+  ],
   "profiles.farm.windmill": [
     {
       "type": 0,
       "value": "Wiatrak"
+    }
+  ],
+  "profiles.farm.winking_farmer": [
+    {
+      "type": 0,
+      "value": "Rolnik puszczający oko"
+    }
+  ],
+  "profiles.farm.winking_pig": [
+    {
+      "type": 0,
+      "value": "Świnia puszczająca oko"
     }
   ],
   "requests.error.create": [
@@ -91958,6 +92150,18 @@
       "value": "Zapisuj do biblioteki"
     }
   ],
+  "web.admin.settings.playback.newProfileSubtitles.description": [
+    {
+      "type": 0,
+      "value": "Wybierz wygląd napisów i to, kiedy się pojawiają. Istniejące profile zachowują swoje ustawienia."
+    }
+  ],
+  "web.admin.settings.playback.newProfileSubtitles.heading": [
+    {
+      "type": 0,
+      "value": "Napisy dla nowych profili"
+    }
+  ],
   "web.admin.settings.playback.pausedPlayback.group": [
     {
       "type": 0,
@@ -105334,6 +105538,150 @@
     {
       "type": 0,
       "value": "ID użytkownika"
+    }
+  ],
+  "web.admin.subtitleJobs.auto": [
+    {
+      "type": 0,
+      "value": "Automatycznie"
+    }
+  ],
+  "web.admin.subtitleJobs.both": [
+    {
+      "type": 0,
+      "value": "Transkrypcja i tłumaczenie"
+    }
+  ],
+  "web.admin.subtitleJobs.cancel": [
+    {
+      "type": 0,
+      "value": "Anuluj zlecenie napisów: "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "web.admin.subtitleJobs.cancelError": [
+    {
+      "type": 0,
+      "value": "Nie udało się anulować zlecenia napisów."
+    }
+  ],
+  "web.admin.subtitleJobs.completed": [
+    {
+      "type": 0,
+      "value": "Ukończono"
+    }
+  ],
+  "web.admin.subtitleJobs.day": [
+    {
+      "type": 0,
+      "value": "Ostatnie 24 godziny"
+    }
+  ],
+  "web.admin.subtitleJobs.empty": [
+    {
+      "type": 0,
+      "value": "Brak ukończonych lub nieudanych zleceń w tym okresie."
+    }
+  ],
+  "web.admin.subtitleJobs.failed": [
+    {
+      "type": 0,
+      "value": "Niepowodzenie"
+    }
+  ],
+  "web.admin.subtitleJobs.file": [
+    {
+      "type": 0,
+      "value": "Plik "
+    },
+    {
+      "type": 1,
+      "value": "id"
+    }
+  ],
+  "web.admin.subtitleJobs.historyError": [
+    {
+      "type": 0,
+      "value": "Nie udało się wczytać historii zleceń napisów."
+    }
+  ],
+  "web.admin.subtitleJobs.languages": [
+    {
+      "type": 0,
+      "value": "Najczęstsze języki według ukończonych zleceń"
+    }
+  ],
+  "web.admin.subtitleJobs.loadError": [
+    {
+      "type": 0,
+      "value": "Nie udało się wczytać zleceń napisów."
+    }
+  ],
+  "web.admin.subtitleJobs.month": [
+    {
+      "type": 0,
+      "value": "Ostatnie 30 dni"
+    }
+  ],
+  "web.admin.subtitleJobs.more": [
+    {
+      "type": 0,
+      "value": "Pokaż więcej zleceń"
+    }
+  ],
+  "web.admin.subtitleJobs.period": [
+    {
+      "type": 0,
+      "value": "Okres"
+    }
+  ],
+  "web.admin.subtitleJobs.recent": [
+    {
+      "type": 0,
+      "value": "Ostatnie zlecenia"
+    }
+  ],
+  "web.admin.subtitleJobs.requester": [
+    {
+      "type": 0,
+      "value": "Osoba zlecająca: "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "web.admin.subtitleJobs.title": [
+    {
+      "type": 0,
+      "value": "Zlecenia napisów AI"
+    }
+  ],
+  "web.admin.subtitleJobs.transcribe": [
+    {
+      "type": 0,
+      "value": "Transkrypcja"
+    }
+  ],
+  "web.admin.subtitleJobs.translate": [
+    {
+      "type": 0,
+      "value": "Tłumaczenie"
+    }
+  ],
+  "web.admin.subtitleJobs.unknownRequester": [
+    {
+      "type": 0,
+      "value": "Nieznana osoba zlecająca"
+    }
+  ],
+  "web.admin.subtitleJobs.week": [
+    {
+      "type": 0,
+      "value": "Ostatnie 7 dni"
     }
   ],
   "web.admin.subtitles.page.loadFailed": [
@@ -119406,6 +119754,20 @@
       "value": "Zatwierdź logowanie"
     }
   ],
+  "web.auth.appCode.accountOnServer": [
+    {
+      "type": 1,
+      "value": "account"
+    },
+    {
+      "type": 0,
+      "value": " na serwerze "
+    },
+    {
+      "type": 1,
+      "value": "server"
+    }
+  ],
   "web.auth.appCode.code": [
     {
       "type": 0,
@@ -119448,6 +119810,12 @@
       "value": "Naciśnij „Otwórz Silo”, aby kontynuować w aplikacji Silo na tym urządzeniu. Jeśli aplikacja nie jest zainstalowana, zainstaluj ją, wróć do tej karty i ponownie naciśnij „Otwórz Silo”."
     }
   ],
+  "web.auth.appCode.manual": [
+    {
+      "type": 0,
+      "value": "Wpisz kod ręcznie"
+    }
+  ],
   "web.auth.appCode.noScanCode": [
     {
       "type": 0,
@@ -119458,6 +119826,12 @@
     {
       "type": 0,
       "value": "Otwórz Silo"
+    }
+  ],
+  "web.auth.appCode.otherDevice": [
+    {
+      "type": 0,
+      "value": "Zamiast tego zeskanuj lub wpisz kod"
     }
   ],
   "web.auth.appCode.renew": [
@@ -119482,6 +119856,18 @@
     {
       "type": 0,
       "value": "Zeskanuj go skanerem w aplikacji Silo albo wpisz lub skopiuj adres serwera i kod podane poniżej."
+    }
+  ],
+  "web.auth.appCode.scanJoin": [
+    {
+      "type": 0,
+      "value": "Zeskanuj kod w aplikacji Silo, aby utworzyć konto. Każdy, kto ma ten kod, może dołączyć zamiast ciebie. Nie udostępniaj go."
+    }
+  ],
+  "web.auth.appCode.scanSession": [
+    {
+      "type": 0,
+      "value": "Zeskanuj kod w aplikacji Silo, aby się zalogować. Każdy, kto ma ten kod, może zalogować się na to konto. Nie udostępniaj go."
     }
   ],
   "web.auth.appCode.serverAddress": [
@@ -181424,7 +181810,7 @@
   "web.settings.signInAgain.manageDevices": [
     {
       "type": 0,
-      "value": "Zaloguj się ponownie, aby zarządzać urządzeniami"
+      "value": "Aby dalej oglądać tutaj, zarządzaj urządzeniami w aplikacji Silo lub zaloguj się na ten serwer w prywatnym oknie przeglądarki."
     }
   ],
   "web.settings.signInAgain.useApp": [

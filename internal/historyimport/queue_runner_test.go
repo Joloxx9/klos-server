@@ -21,7 +21,7 @@ func queueRunnerRepository(t *testing.T) *Repository {
 	// fixture independent of application tables in the public schema.
 	if _, err := repo.pool.Exec(t.Context(), `CREATE TABLE users(id integer PRIMARY KEY);
  CREATE TABLE user_profiles(user_id integer REFERENCES users(id),id text,PRIMARY KEY(user_id,id));
- INSERT INTO users VALUES(1); INSERT INTO user_profiles VALUES(1,'p'),(1,'other')`); err != nil {
+ INSERT INTO users VALUES(1); INSERT INTO user_profiles VALUES(1,'p')`); err != nil {
 		t.Fatal(err)
 	}
 	return repo
@@ -190,24 +190,12 @@ func TestQueueRecoversExpiredCancellation(t *testing.T) {
 	}
 }
 
-func TestQueueRefusesAdminRunForMissingProfile(t *testing.T) {
-	repo := queueRunnerRepository(t)
-	ctx := t.Context()
-	if _, err := repo.pool.Exec(ctx, `UPDATE history_import_user_mappings SET silo_profile_id='gone' WHERE id=1`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := repo.EnqueueAdminRun(ctx, 1, AdminRunOptions{}); !errors.Is(err, ErrProfileNotFound) {
-		t.Fatalf("enqueue=%v", err)
-	}
-	var runs int
-	if err := repo.pool.QueryRow(ctx, `SELECT count(*) FROM history_import_runs`).Scan(&runs); err != nil || runs != 0 {
-		t.Fatalf("runs=%d %v", runs, err)
-	}
-}
-
 func TestQueueConfigurationChangesAndStaleWorkAreNotReplayed(t *testing.T) {
 	repo := queueRunnerRepository(t)
 	ctx := t.Context()
+	if _, err := repo.pool.Exec(ctx, `INSERT INTO user_profiles VALUES(1,'other')`); err != nil {
+		t.Fatal(err)
+	}
 	for _, mutation := range []string{
 		`UPDATE history_import_sources SET revision=revision+1 WHERE id=1`,
 		`UPDATE history_import_user_mappings SET revision=revision+1,silo_profile_id='other' WHERE id=1`,

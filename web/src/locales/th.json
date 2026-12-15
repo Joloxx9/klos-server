@@ -2214,6 +2214,12 @@
       "value": "วัว"
     }
   ],
+  "profiles.farm.crop_duster": [
+    {
+      "type": 0,
+      "value": "เครื่องบินพ่นสารเคมีทางการเกษตร"
+    }
+  ],
   "profiles.farm.dev": [
     {
       "type": 0,
@@ -2226,10 +2232,28 @@
       "value": "ลา"
     }
   ],
+  "profiles.farm.doubtful_farmer": [
+    {
+      "type": 0,
+      "value": "เกษตรกรทำหน้าลังเล"
+    }
+  ],
   "profiles.farm.duck": [
     {
       "type": 0,
       "value": "เป็ด"
+    }
+  ],
+  "profiles.farm.excited_puppy": [
+    {
+      "type": 0,
+      "value": "ลูกสุนัขตื่นเต้น"
+    }
+  ],
+  "profiles.farm.farm_quad": [
+    {
+      "type": 0,
+      "value": "รถ ATV ในฟาร์ม"
     }
   ],
   "profiles.farm.farmers": [
@@ -2250,10 +2274,34 @@
       "value": "แพะ"
     }
   ],
+  "profiles.farm.greenhouse": [
+    {
+      "type": 0,
+      "value": "เรือนกระจก"
+    }
+  ],
+  "profiles.farm.grinning_farmer": [
+    {
+      "type": 0,
+      "value": "เกษตรกรยิ้มกว้าง"
+    }
+  ],
+  "profiles.farm.grumpy_llama": [
+    {
+      "type": 0,
+      "value": "ลามะหน้าบึ้ง"
+    }
+  ],
   "profiles.farm.hana": [
     {
       "type": 0,
       "value": "ฮานะสวมหมวกไวเซอร์สีเหลือง"
+    }
+  ],
+  "profiles.farm.happy_frog": [
+    {
+      "type": 0,
+      "value": "กบอารมณ์ดี"
     }
   ],
   "profiles.farm.harvest": [
@@ -2274,6 +2322,18 @@
       "value": "แม่ไก่"
     }
   ],
+  "profiles.farm.highland_calf": [
+    {
+      "type": 0,
+      "value": "ลูกวัวพันธุ์ไฮแลนด์"
+    }
+  ],
+  "profiles.farm.honking_goose": [
+    {
+      "type": 0,
+      "value": "ห่านส่งเสียงร้อง"
+    }
+  ],
   "profiles.farm.horse": [
     {
       "type": 0,
@@ -2290,6 +2350,24 @@
     {
       "type": 0,
       "value": "คิทสวมหมวกบีนนี่สีเขียวอมฟ้า"
+    }
+  ],
+  "profiles.farm.laughing_cow": [
+    {
+      "type": 0,
+      "value": "วัวหัวเราะ"
+    }
+  ],
+  "profiles.farm.laughing_farmer": [
+    {
+      "type": 0,
+      "value": "เกษตรกรหัวเราะ"
+    }
+  ],
+  "profiles.farm.laughing_horse": [
+    {
+      "type": 0,
+      "value": "ม้าหัวเราะ"
     }
   ],
   "profiles.farm.loader": [
@@ -2334,6 +2412,18 @@
       "value": "เหมยผมสีเงิน"
     }
   ],
+  "profiles.farm.milk_tanker": [
+    {
+      "type": 0,
+      "value": "รถบรรทุกน้ำนม"
+    }
+  ],
+  "profiles.farm.nervous_raccoon": [
+    {
+      "type": 0,
+      "value": "แร็กคูนทำหน้ากังวล"
+    }
+  ],
   "profiles.farm.otis": [
     {
       "type": 0,
@@ -2352,6 +2442,18 @@
       "value": "หมู"
     }
   ],
+  "profiles.farm.produce_stand": [
+    {
+      "type": 0,
+      "value": "แผงขายผักผลไม้"
+    }
+  ],
+  "profiles.farm.proud_turkey": [
+    {
+      "type": 0,
+      "value": "ไก่งวงท่าทางภูมิใจ"
+    }
+  ],
   "profiles.farm.pumpkin": [
     {
       "type": 0,
@@ -2362,6 +2464,12 @@
     {
       "type": 0,
       "value": "กระต่าย"
+    }
+  ],
+  "profiles.farm.red_tractor": [
+    {
+      "type": 0,
+      "value": "รถแทรกเตอร์สีแดง"
     }
   ],
   "profiles.farm.rosa": [
@@ -2394,6 +2502,60 @@
       "value": "ไซโลเก็บเมล็ดพืช"
     }
   ],
+  "profiles.farm.skeptical_farmer": [
+    {
+      "type": 0,
+      "value": "เกษตรกรทำหน้าสงสัย"
+    }
+  ],
+  "profiles.farm.skeptical_owl": [
+    {
+      "type": 0,
+      "value": "นกฮูกทำหน้าสงสัย"
+    }
+  ],
+  "profiles.farm.sleeping_sheep": [
+    {
+      "type": 0,
+      "value": "แกะนอนหลับ"
+    }
+  ],
+  "profiles.farm.sleepy_duckling": [
+    {
+      "type": 0,
+      "value": "ลูกเป็ดง่วงนอน"
+    }
+  ],
+  "profiles.farm.smiling_farmer": [
+    {
+      "type": 0,
+      "value": "เกษตรกรยิ้ม"
+    }
+  ],
+  "profiles.farm.smirking_fox": [
+    {
+      "type": 0,
+      "value": "สุนัขจิ้งจอกยิ้มมุมปาก"
+    }
+  ],
+  "profiles.farm.startled_hen": [
+    {
+      "type": 0,
+      "value": "แม่ไก่สะดุ้งตกใจ"
+    }
+  ],
+  "profiles.farm.startled_rabbit": [
+    {
+      "type": 0,
+      "value": "กระต่ายสะดุ้งตกใจ"
+    }
+  ],
+  "profiles.farm.surprised_farmer": [
+    {
+      "type": 0,
+      "value": "เกษตรกรทำหน้าประหลาดใจ"
+    }
+  ],
   "profiles.farm.tala": [
     {
       "type": 0,
@@ -2406,10 +2568,40 @@
       "value": "รถแทรกเตอร์"
     }
   ],
+  "profiles.farm.water_tower": [
+    {
+      "type": 0,
+      "value": "หอเก็บน้ำ"
+    }
+  ],
+  "profiles.farm.watermill": [
+    {
+      "type": 0,
+      "value": "โรงสีพลังน้ำ"
+    }
+  ],
+  "profiles.farm.whistling_farmer": [
+    {
+      "type": 0,
+      "value": "เกษตรกรผิวปาก"
+    }
+  ],
   "profiles.farm.windmill": [
     {
       "type": 0,
       "value": "กังหันลม"
+    }
+  ],
+  "profiles.farm.winking_farmer": [
+    {
+      "type": 0,
+      "value": "เกษตรกรขยิบตา"
+    }
+  ],
+  "profiles.farm.winking_pig": [
+    {
+      "type": 0,
+      "value": "หมูขยิบตา"
     }
   ],
   "requests.error.create": [
@@ -70113,6 +70305,18 @@
       "value": "บันทึกลงในคลัง"
     }
   ],
+  "web.admin.settings.playback.newProfileSubtitles.description": [
+    {
+      "type": 0,
+      "value": "เลือกลักษณะของคำบรรยายและเวลาที่คำบรรยายจะปรากฏ โปรไฟล์ที่มีอยู่จะยังคงใช้การตั้งค่าเดิม"
+    }
+  ],
+  "web.admin.settings.playback.newProfileSubtitles.heading": [
+    {
+      "type": 0,
+      "value": "คำบรรยายสำหรับโปรไฟล์ใหม่"
+    }
+  ],
   "web.admin.settings.playback.pausedPlayback.group": [
     {
       "type": 0,
@@ -82449,6 +82653,150 @@
       "value": "ID ผู้ใช้"
     }
   ],
+  "web.admin.subtitleJobs.auto": [
+    {
+      "type": 0,
+      "value": "อัตโนมัติ"
+    }
+  ],
+  "web.admin.subtitleJobs.both": [
+    {
+      "type": 0,
+      "value": "การถอดเสียงและการแปล"
+    }
+  ],
+  "web.admin.subtitleJobs.cancel": [
+    {
+      "type": 0,
+      "value": "ยกเลิกงานคำบรรยายของ "
+    },
+    {
+      "type": 1,
+      "value": "title"
+    }
+  ],
+  "web.admin.subtitleJobs.cancelError": [
+    {
+      "type": 0,
+      "value": "ยกเลิกงานคำบรรยายไม่ได้"
+    }
+  ],
+  "web.admin.subtitleJobs.completed": [
+    {
+      "type": 0,
+      "value": "เสร็จสมบูรณ์"
+    }
+  ],
+  "web.admin.subtitleJobs.day": [
+    {
+      "type": 0,
+      "value": "24 ชั่วโมงที่ผ่านมา"
+    }
+  ],
+  "web.admin.subtitleJobs.empty": [
+    {
+      "type": 0,
+      "value": "ไม่มีงานที่เสร็จสมบูรณ์หรือล้มเหลวในช่วงเวลานี้"
+    }
+  ],
+  "web.admin.subtitleJobs.failed": [
+    {
+      "type": 0,
+      "value": "ล้มเหลว"
+    }
+  ],
+  "web.admin.subtitleJobs.file": [
+    {
+      "type": 0,
+      "value": "ไฟล์ "
+    },
+    {
+      "type": 1,
+      "value": "id"
+    }
+  ],
+  "web.admin.subtitleJobs.historyError": [
+    {
+      "type": 0,
+      "value": "โหลดประวัติงานคำบรรยายไม่ได้"
+    }
+  ],
+  "web.admin.subtitleJobs.languages": [
+    {
+      "type": 0,
+      "value": "ภาษายอดนิยมตามงานที่เสร็จสมบูรณ์"
+    }
+  ],
+  "web.admin.subtitleJobs.loadError": [
+    {
+      "type": 0,
+      "value": "โหลดงานคำบรรยายไม่ได้"
+    }
+  ],
+  "web.admin.subtitleJobs.month": [
+    {
+      "type": 0,
+      "value": "30 วันที่ผ่านมา"
+    }
+  ],
+  "web.admin.subtitleJobs.more": [
+    {
+      "type": 0,
+      "value": "แสดงงานเพิ่มเติม"
+    }
+  ],
+  "web.admin.subtitleJobs.period": [
+    {
+      "type": 0,
+      "value": "ช่วงเวลา"
+    }
+  ],
+  "web.admin.subtitleJobs.recent": [
+    {
+      "type": 0,
+      "value": "งานล่าสุด"
+    }
+  ],
+  "web.admin.subtitleJobs.requester": [
+    {
+      "type": 0,
+      "value": "ขอโดย "
+    },
+    {
+      "type": 1,
+      "value": "name"
+    }
+  ],
+  "web.admin.subtitleJobs.title": [
+    {
+      "type": 0,
+      "value": "งานคำบรรยาย AI"
+    }
+  ],
+  "web.admin.subtitleJobs.transcribe": [
+    {
+      "type": 0,
+      "value": "การถอดเสียง"
+    }
+  ],
+  "web.admin.subtitleJobs.translate": [
+    {
+      "type": 0,
+      "value": "การแปล"
+    }
+  ],
+  "web.admin.subtitleJobs.unknownRequester": [
+    {
+      "type": 0,
+      "value": "ไม่ทราบผู้ขอ"
+    }
+  ],
+  "web.admin.subtitleJobs.week": [
+    {
+      "type": 0,
+      "value": "7 วันที่ผ่านมา"
+    }
+  ],
   "web.admin.subtitles.page.loadFailed": [
     {
       "type": 0,
@@ -93759,6 +94107,20 @@
       "value": "อนุมัติการลงชื่อเข้าใช้"
     }
   ],
+  "web.auth.appCode.accountOnServer": [
+    {
+      "type": 1,
+      "value": "account"
+    },
+    {
+      "type": 0,
+      "value": " บนเซิร์ฟเวอร์ "
+    },
+    {
+      "type": 1,
+      "value": "server"
+    }
+  ],
   "web.auth.appCode.code": [
     {
       "type": 0,
@@ -93801,6 +94163,12 @@
       "value": "กด “เปิด Silo” เพื่อดำเนินการต่อในแอป Silo บนอุปกรณ์นี้ หากยังไม่ได้ติดตั้งแอป ให้ติดตั้งแล้วกลับมาที่แท็บนี้และกด “เปิด Silo” อีกครั้ง"
     }
   ],
+  "web.auth.appCode.manual": [
+    {
+      "type": 0,
+      "value": "ป้อนรหัสด้วยตนเอง"
+    }
+  ],
   "web.auth.appCode.noScanCode": [
     {
       "type": 0,
@@ -93811,6 +94179,12 @@
     {
       "type": 0,
       "value": "เปิด Silo"
+    }
+  ],
+  "web.auth.appCode.otherDevice": [
+    {
+      "type": 0,
+      "value": "สแกนหรือป้อนรหัสแทน"
     }
   ],
   "web.auth.appCode.renew": [
@@ -93835,6 +94209,18 @@
     {
       "type": 0,
       "value": "สแกนโค้ดนี้ด้วยเครื่องสแกนในแอป Silo หรือพิมพ์หรือคัดลอกที่อยู่เซิร์ฟเวอร์และรหัสด้านล่าง"
+    }
+  ],
+  "web.auth.appCode.scanJoin": [
+    {
+      "type": 0,
+      "value": "สแกนด้วยแอป Silo เพื่อสร้างบัญชี ทุกคนที่มีรหัสนี้เข้าร่วมแทนคุณได้ โปรดเก็บรหัสไว้เป็นความลับ"
+    }
+  ],
+  "web.auth.appCode.scanSession": [
+    {
+      "type": 0,
+      "value": "สแกนด้วยแอป Silo เพื่อลงชื่อเข้าใช้ ทุกคนที่มีรหัสนี้ลงชื่อเข้าใช้บัญชีนี้ได้ โปรดเก็บรหัสไว้เป็นความลับ"
     }
   ],
   "web.auth.appCode.serverAddress": [
@@ -143820,7 +144206,7 @@
   "web.settings.signInAgain.manageDevices": [
     {
       "type": 0,
-      "value": "ลงชื่อเข้าใช้อีกครั้งเพื่อจัดการอุปกรณ์"
+      "value": "หากต้องการดูต่อที่นี่ โปรดจัดการอุปกรณ์ในแอป Silo หรือลงชื่อเข้าใช้เซิร์ฟเวอร์นี้ในหน้าต่างเบราว์เซอร์ส่วนตัว"
     }
   ],
   "web.settings.signInAgain.useApp": [

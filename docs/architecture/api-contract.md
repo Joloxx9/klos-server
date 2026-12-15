@@ -519,6 +519,9 @@ never returned to the client. Problem responses default to `Cache-Control: no-st
 specific public problem is reviewed as cacheable. Clients translate a problem by its type and
 field codes, not its text; see [interface translation](i18n.md#problem-details).
 
+On progress and replan, a `410 playback_session_ended` problem can include a `reason`
+of `admin` or `no_progress`. See [Playback API](../playback-api.md#progress-and-stop).
+
 Server logs remain useful to the self-hosting administrator. They use the existing structured
 logger and `logredact` key-based secret filtering rather than a v2-specific redaction framework.
 Authorization fields, cookies, passwords, API keys, tokens, and secret URL or query values are
@@ -1575,6 +1578,10 @@ watchlist read still promotes arrived titles), and are the reads clients should 
 clients. Clients detect the membership reads through
 `getPersonalListCapability` (`GET /api/v2/capabilities/personal-lists`), whose
 `membership_supported` is true when they answer.
+
+The [profile avatar catalog](../images-api.md#profile-avatars) (`getAvatarCatalog`)
+is a signed-in discovery operation. Like `listProfiles`, it works before profile
+selection. The catalog order and labels may change without changing stored IDs.
 
 The `profiles` section (Phase 4) ports the rest of the household surface around the pilot's
 `updateProfile`: `listProfiles`, `createProfile`, `deleteProfile`, `listHouseholdSessions`,

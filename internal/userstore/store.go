@@ -33,6 +33,7 @@ type PreferenceSettingsWriter interface {
 	// CheckProfilePINRevision compares the acting profile's revision and
 	// serializes PIN writes until this transaction ends. Missing rows fail.
 	CheckProfilePINRevision(ctx context.Context, id string, revision int64) (bool, error)
+	NewProfileSubtitles(ctx context.Context) (string, error)
 	CreateProfile(ctx context.Context, profile Profile) error
 	ListSettings(ctx context.Context) ([]SettingEntry, error)
 	// ListProfileIDs reads the current household membership inside the same
@@ -187,6 +188,9 @@ type UserStore interface {
 	// the newest play when that is later, hides any that arrive later with
 	// such a date, and clears the items' watched state and progress.
 	RemoveHistoryItems(ctx context.Context, profileID string, mediaItemIDs []string, removedAt time.Time) error
+	// RemoveHistoryWithBookmarks also targets party bookmarks for fileless
+	// episodes that have no personal watch or progress to hide.
+	RemoveHistoryWithBookmarks(ctx context.Context, profileID string, mediaItemIDs, partyIDs []string, removedAt time.Time) error
 	// ClearWatchedState marks the items unwatched: it deletes their progress
 	// and stops their plays dated at or before clearedAt, or before the
 	// newest play when that is later, from counting as watched or being
