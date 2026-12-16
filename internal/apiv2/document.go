@@ -695,7 +695,7 @@ func registerAll(reg *Registry) {
 	registerAdminJellyfinCompatWeb(reg)
 	registerAdminServerRestart(reg)
 	registerAdminEmailTest(reg)
-	registerAdminEmailSend(reg)
+	registerAdminEmailSMTP(reg)
 	registerAdminRateLimitReads(reg)
 	registerAdminRateLimitWrite(reg)
 	registerAdminSettingsDiscovery(reg)
