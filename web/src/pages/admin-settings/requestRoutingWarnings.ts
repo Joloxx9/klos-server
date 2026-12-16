@@ -255,7 +255,7 @@ export function routingWarnings(input: RoutingWarningInput): Map<string, Routing
   });
 
   const fallback = input.fallback;
-  if (fallback?.hd.integration_id) {
+  if (fallback?.hd.integration_id || fallback?.uhd.integration_id) {
     const warnings = serverWarnings(fallback, input, "fallback");
     if (input.forceDual && !fallback.uhd.integration_id) {
       warnings.push({

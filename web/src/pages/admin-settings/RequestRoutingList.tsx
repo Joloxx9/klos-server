@@ -302,7 +302,8 @@ function FallbackRow({
   const save = useUpdateRequestRoute();
   const mediaType = { media_type: scope.mediaType };
   if (!fallback) return null;
-  const saved = Boolean(fallback.hd.integration_id);
+  // A 4K-only setup keeps its one server in the 4K slot.
+  const saved = Boolean(fallback.hd.integration_id || fallback.uhd.integration_id);
 
   return (
     <div
@@ -325,7 +326,12 @@ function FallbackRow({
               <span className="text-foreground/80 block">
                 {t("web.admin.settings.requests.list.fallbackHd", {
                   ...mediaType,
-                  destination: <DestinationText dest={fallback.hd} scope={scope} />,
+                  destination: (
+                    <DestinationText
+                      dest={fallback.hd.integration_id ? fallback.hd : fallback.uhd}
+                      scope={scope}
+                    />
+                  ),
                 })}
               </span>
               <span className="block">
@@ -490,10 +496,10 @@ export function RequestRoutingList({
 
   const deleting = deletingId ? rules.find((rule) => rule.id === deletingId) : undefined;
   const editing = dialog?.kind === "edit" ? rules.find((rule) => rule.id === dialog.id) : undefined;
-  const fallbackReady = Boolean(fallback?.hd.integration_id);
+  const fallbackReady = Boolean(fallback?.hd.integration_id || fallback?.uhd.integration_id);
   const kindName = KIND_NAMES[mediaType];
   const fallbackServer = scope.allServers.find(
-    (server) => server.id === fallback?.hd.integration_id,
+    (server) => server.id === (fallback?.hd.integration_id || fallback?.uhd.integration_id),
   );
 
   if (scope.servers.length === 0 && rules.length === 0) {

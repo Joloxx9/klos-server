@@ -168,7 +168,8 @@ func (s *Service) CreateRoute(ctx context.Context, viewer Viewer, route Route) (
 	}
 	// The first rule switches the media type from the plugin's routing to
 	// Silo's, where a title no rule matches goes to the fallback. Without a
-	// fallback HD server those titles would have nowhere to go.
+	// fallback server those titles would have nowhere to go. A 4K-only setup
+	// (the one server is marked 4K) counts: its fallback sends 4K only.
 	fallbackReady := false
 	rules := 0
 	for _, existing := range routes {
@@ -176,7 +177,7 @@ func (s *Service) CreateRoute(ctx context.Context, viewer Viewer, route Route) (
 			continue
 		}
 		if existing.IsFallback {
-			fallbackReady = existing.HD.IntegrationID != ""
+			fallbackReady = existing.HD.IntegrationID != "" || existing.UHD.IntegrationID != ""
 			continue
 		}
 		rules++
@@ -523,9 +524,10 @@ func (s *Service) validateRoute(ctx context.Context, route *Route) error {
 		if !conditionsEmpty(route.Conditions) {
 			fields["conditions"] = "Everything else takes every request; it can't have conditions."
 		}
-		// A saved fallback moves the media type to Silo's routing; without an
-		// HD server, every title no rule matches would fail.
-		if route.HD.IntegrationID == "" && fields["hd.integration_id"] == "" {
+		// A saved fallback moves the media type to Silo's routing; without a
+		// server, every title no rule matches would fail. A 4K server alone
+		// is enough for a setup whose only server is marked 4K.
+		if route.HD.IntegrationID == "" && route.UHD.IntegrationID == "" && fields["hd.integration_id"] == "" {
 			fields["hd.integration_id"] = "Choose the server that gets everything else."
 		}
 	} else {
