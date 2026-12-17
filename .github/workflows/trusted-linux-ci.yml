@@ -19,35 +19,47 @@ env:
 
 jobs:
   prune-go-caches:
-    name: Prune old Go caches
+    name: Prune old CI caches
     if: ${{ github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' && github.event_name != 'schedule' }}
     runs-on: ubuntu-24.04
     permissions:
       actions: write
       contents: read
     steps:
-      - name: Keep two recent caches per Go job and for shared modules
+      # Make room for the next push before it starts saving. Once the cache
+      # budget is full GitHub can refuse every write, including replacements.
+      - name: Keep the latest cache for each build and analysis tool
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          # Paginate so pruning covers every cache on this ref, even above the CLI's default list limit.
-          gh api --paginate -X GET "repos/$GH_REPO/actions/caches" \
+          # Docker waits for CI success. Cache API errors should only cost
+          # cache hits. Never choose entries to delete from a partial list.
+          if ! gh api --paginate -X GET "repos/$GH_REPO/actions/caches" \
             -f ref="$GITHUB_REF" -f per_page=100 \
-            --jq '.actions_caches[] | {id, key, ref, createdAt: .created_at}' > "$RUNNER_TEMP/go-caches.json"
+            --jq '.actions_caches[] | {id, key, ref, createdAt: .created_at}' > "$RUNNER_TEMP/go-caches.json"; then
+            echo "::warning::Could not list all CI caches. Skipping cleanup."
+            exit 0
+          fi
           cache_ids="$(jq -sr --arg ref "$GITHUB_REF" '
-            map(select(.ref == $ref) | . + {
-              prefix: (.key | capture("^(?<prefix>go-(lint|router|vet|contracts|govulncheck|test|integration|db-pins-[12]|db-auth|mod)-)").prefix)
-            })
+            map(select(.ref == $ref)) |
+            # Retire the old per-job caches, including the unsplit DB job.
+            (.[] | select(.key | test("^go-(router|contracts|govulncheck|db-pins(-[12])?|db-auth)-Linux-")) | .id),
+            (map(. + {prefix: (.key | capture(
+              "^(?<prefix>go-(lint|vet|test|integration|mod)-Linux-|" +
+              "golangci-(lint-binary|lint-cache|router-cache)-Linux-|web-checks-Linux-|darwin-node-go-)"
+            ).prefix)})
             | group_by(.prefix)[]
             | sort_by(.createdAt, .id) | reverse
-            | .[2:][] | .id
+            | .[1:][] | .id)
           ' "$RUNNER_TEMP/go-caches.json")"
           while IFS= read -r cache_id; do
             [ -n "$cache_id" ] || continue
-            echo "Deleting Go cache: $cache_id"
-            gh cache delete "$cache_id"
+            echo "Deleting CI cache: $cache_id"
+            if ! gh cache delete "$cache_id"; then
+              echo "::warning::Could not delete CI cache $cache_id."
+            fi
           done <<< "$cache_ids"
 
   # Select jobs with the tools from main even when a PR changes them.
@@ -253,7 +265,13 @@ jobs:
           BASE_REF: origin/${{ github.base_ref || github.event.repository.default_branch }}
         run: make verify-migrations
       - name: Verify Prometheus rule tests
-        run: make verify-prometheus-rules
+        shell: bash
+        run: |
+          # Treat the tool's diagnostics as text, including failed rule cases.
+          marker=$(cat /proc/sys/kernel/random/uuid)
+          printf '::stop-commands::%s\n' "$marker"
+          trap 'printf "\n::%s::\n" "$marker"' EXIT
+          make verify-prometheus-rules
       # - name: Check migration lock risk with squawk
       #   run: squawk migrations/sql/*.sql
       # Not measured; needs a prototype. Prior sample: 457 findings in 146 files.
@@ -277,6 +295,10 @@ jobs:
   # is cold. On one runner, lint, contracts, and tests compiling at once
   # exhausted it, so each job runs on its own runner and runs its own steps
   # one after the other.
+  #
+  # Only lint, vet (including Darwin), test and integration (-race) save
+  # compiled packages. Other jobs restore the matching cache and build any
+  # missing packages locally. The two linters keep separate analysis results.
   go-lint:
     name: Go ${{ matrix.check }}
     strategy:
@@ -390,7 +412,8 @@ jobs:
         uses: ./.github/actions/setup-go
         id: setup-go
         with:
-          cache-name: ${{ matrix.check }}
+          cache-name: lint
+          read-only: ${{ matrix.check == 'router' }}
 
       - &libvips-save
         name: Save the libvips packages
@@ -400,30 +423,34 @@ jobs:
           path: ${{ runner.temp }}/libvips-debs/*.deb
           key: ${{ steps.libvips-cache.outputs.cache-primary-key }}
 
-      # Built from source (see GOLANGCI_LINT_VERSION) but only once per
-      # version: the binary is cached, and so is the analysis cache that lets
-      # a run over an unchanged package skip the type-check and the linters.
-      # Keep analysis results separate because the two checks use different rules.
+      # The checkout can carry an older setup action than this workflow.
+      # Read the active toolchain here so both lint jobs always key on it.
+      - name: Read the Go version for golangci-lint
+        id: lint-go
+        run: |
+          version="$(go env GOVERSION)"
+          echo "version=${version:?}" >> "$GITHUB_OUTPUT"
+
       - name: Restore the golangci-lint binary
-        id: golangci-lint-binary
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/go/bin/golangci-lint
-          key: golangci-lint-binary-${{ runner.os }}-${{ env.GOLANGCI_LINT_VERSION }}-${{ hashFiles('go.mod') }}
+          key: golangci-lint-binary-${{ runner.os }}-${{ env.GOLANGCI_LINT_VERSION }}-${{ steps.lint-go.outputs.version }}
 
-      - name: Install golangci-lint
-        if: steps.golangci-lint-binary.outputs.cache-hit != 'true'
+      - name: Verify or install golangci-lint
+        env:
+          LINT_GO_VERSION: ${{ steps.lint-go.outputs.version }}
         run: |
           binary="$(go env GOPATH)/bin/golangci-lint"
           if [ -x "$binary" ] && go version -m "$binary" | awk \
-            -v version="$GOLANGCI_LINT_VERSION" -v toolchain="$(go env GOVERSION)" '
+            -v version="$GOLANGCI_LINT_VERSION" -v toolchain="$LINT_GO_VERSION" '
               NR == 1 { built_with = ($NF == toolchain) }
               $1 == "mod" && $2 == "github.com/golangci/golangci-lint/v2" {
                 correct_module = ($3 == version)
               }
               END { exit !(built_with && correct_module) }
             '; then
-            echo "Using golangci-lint ${GOLANGCI_LINT_VERSION} built with $(go env GOVERSION)"
+            echo "Using golangci-lint ${GOLANGCI_LINT_VERSION} built with ${LINT_GO_VERSION}"
           else
             go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION}"
           fi
@@ -474,7 +501,7 @@ jobs:
         run: make lint-router-recovery
 
       - name: Save the Go cache
-        if: success() && github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' && github.event_name != 'schedule'
+        if: success() && matrix.check == 'lint' && github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' && github.event_name != 'schedule'
         uses: ./.github/actions/save-go-cache
         with:
           job-status: ${{ job.status }}
@@ -521,7 +548,8 @@ jobs:
         uses: ./.github/actions/setup-go
         id: setup-go
         with:
-          cache-name: ${{ matrix.check }}
+          cache-name: ${{ matrix.check == 'vet' && 'vet' || 'test' }}
+          read-only: ${{ matrix.check != 'vet' }}
 
       - *libvips-save
 
@@ -546,7 +574,7 @@ jobs:
         run: make -f .ci-tools/.github/actions/ci-tools/go-checks.mk --keep-going contracts
 
       - name: Save the Go cache
-        if: success() && github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' && github.event_name != 'schedule'
+        if: success() && matrix.check == 'vet' && github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' && github.event_name != 'schedule'
         uses: ./.github/actions/save-go-cache
         with:
           job-status: ${{ job.status }}
@@ -650,14 +678,74 @@ jobs:
       - *libvips-restore
       - *libvips-install
 
-      # Each start writes to a log, not to the step's output, so the runner
-      # does not hold the step open for 5 s while docker pulls. The wait step
-      # prints the log if the database never becomes ready.
-      - name: Start Postgres
-        run: docker run -d --rm --cidfile "$RUNNER_TEMP/pg" -p 5432:5432 --tmpfs /var/lib/postgresql/data -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=watch_party postgres:17-alpine > "$RUNNER_TEMP/pg.log" 2>&1 &
+      - &start-postgres
+        name: Start Postgres
+        shell: bash
+        env:
+          WITH_PG17: ${{ github.job == 'go-integration' }}
+          BACKUP_CLIENT: ${{ github.job == 'go-db-pins' }}
+        run: |
+          (
+            set +e
+            (
+              set -euo pipefail
+              # Unpack signed PGDG packages without taking the apt lock from libvips.
+              pg=$(mktemp -d /tmp/silo-pgdg.XXXXXXXX)
+              mkdir -p "$pg/lists/partial" "$pg/cache"
+              cd "$pg"
+              curl -fsSL --retry 3 -o pgdg.asc https://apt.postgresql.org/pub/repos/apt/ACCC4CF8.asc
+              echo '0144068502a1eddd2a0280ede10ef607d1ec592ce819940991203941564e8e76  pgdg.asc' | sha256sum -c -
+              echo "deb [signed-by=$pg/pgdg.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" > pgdg.list
+              options=(-o "Dir::Etc::sourcelist=$pg/pgdg.list" -o Dir::Etc::sourceparts=-
+                       -o "Dir::State::lists=$pg/lists" -o "Dir::Cache=$pg/cache" -o Acquire::Retries=3)
+              apt-get "${options[@]}" update
+              packages=(postgresql-18 postgresql-client-18 postgresql-18-pgvector libpq5)
+              if [[ "$WITH_PG17" == true ]]; then
+                packages+=(postgresql-17 postgresql-client-17)
+              fi
+              apt-get "${options[@]}" download "${packages[@]}"
+              # The hosted Ubuntu image lacks PostgreSQL 18's liburing dependency.
+              curl -fsSL --retry 3 -o liburing.deb https://archive.ubuntu.com/ubuntu/pool/main/libu/liburing/liburing2_2.5-1build1_amd64.deb
+              echo 'c2aef62accee92a06263c3ad4ef46132c13e409b54296c44792a20491830a7b0  liburing.deb' | sha256sum -c -
+              # Only the backup client and its library run as the job user.
+              # Never add the server or extension directory to the job's paths.
+              if [[ "$BACKUP_CLIENT" == true ]]; then
+                dpkg-deb -x postgresql-client-18_*.deb "$RUNNER_TEMP/pg-client"
+                dpkg-deb -x libpq5_*.deb "$RUNNER_TEMP/pg-client"
+              fi
 
-      - name: Start pgvector Postgres
-        run: docker run -d --rm --cidfile "$RUNNER_TEMP/pgvector" -p 5433:5432 --tmpfs /var/lib/postgresql -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=silo_test pgvector/pgvector:pg18 > "$RUNNER_TEMP/pgvector.log" 2>&1 &
+              # Let a separate account read the archives and own the clusters.
+              # It gets no runner environment or write access to the checkout.
+              chmod 755 "$pg"
+              sudo useradd --system --no-create-home --shell /usr/sbin/nologin silo-pg
+              # The hosted tool cache is world writable. Deny this account
+              # access to it and to the runner's workspace and job files.
+              sudo setfacl -m u:silo-pg:--- "$RUNNER_TOOL_CACHE" "$HOME"
+              sudo -u silo-pg env -i PATH=/usr/bin:/bin WITH_PG17="$WITH_PG17" bash -euo pipefail <<'POSTGRES'
+                dist=$(mktemp -d)
+                for deb in ./*.deb; do dpkg-deb -x "$deb" "$dist"; done
+                export LD_LIBRARY_PATH="$dist/usr/lib/x86_64-linux-gnu"
+                data=$(mktemp -d /dev/shm/silo-pg.XXXXXXXX)
+                start_cluster() {
+                  local bin="$dist/usr/lib/postgresql/$1/bin" dir="$data/$1"
+                  "$bin/initdb" -D "$dir" --username=postgres --auth-local=trust --auth-host=scram-sha-256 \
+                    --pwfile=<(echo postgres) --locale=en_US.UTF-8 -E UTF8 --no-sync
+                  "$bin/pg_ctl" -D "$dir" -o "-h 127.0.0.1 -p $2 -k $data" -l "$dir/server.log" -w start || {
+                    cat "$dir/server.log"
+                    exit 1
+                  }
+                  "$bin/createdb" -h "$data" -p "$2" -U postgres "$3"
+                }
+                if [[ "$WITH_PG17" == true ]]; then
+                  start_cluster 17 5432 watch_party
+                  start_cluster 18 5433 silo_test
+                else
+                  start_cluster 18 5432 silo_test
+                fi
+          POSTGRES
+            ) > "$RUNNER_TEMP/postgres.log" 2>&1
+            echo "$?" > "$RUNNER_TEMP/postgres.status"
+          ) > /dev/null 2>&1 &
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -681,12 +769,25 @@ jobs:
 
       - *libvips-save
 
-      - name: Wait for Postgres
+      - &wait-postgres
+        name: Wait for Postgres
+        shell: bash
         run: |
+          failed=0
           # shellcheck disable=SC2016
-          timeout 60 sh -c 'until docker exec "$(cat "$RUNNER_TEMP/pg")" pg_isready -h 127.0.0.1 -U postgres -d watch_party; do sleep 1; done' || { cat "$RUNNER_TEMP/pg.log"; exit 1; }
-          # shellcheck disable=SC2016
-          timeout 60 sh -c 'until docker exec "$(cat "$RUNNER_TEMP/pgvector")" pg_isready -h 127.0.0.1 -U postgres -d silo_test; do sleep 1; done' || { cat "$RUNNER_TEMP/pgvector.log"; exit 1; }
+          timeout 180 sh -c 'until [ -s "$RUNNER_TEMP/postgres.status" ]; do sleep 1; done' || failed=1
+          # Startup diagnostics are data, even on timeout. Resume command
+          # processing on a fresh line if the last log line was incomplete.
+          marker=$(cat /proc/sys/kernel/random/uuid)
+          printf '::stop-commands::%s\n' "$marker"
+          cat "$RUNNER_TEMP/postgres.log" || failed=1
+          printf '\n::%s::\n' "$marker"
+          test "$failed" = 0
+          test "$(cat "$RUNNER_TEMP/postgres.status")" = 0
+          if [[ -d "$RUNNER_TEMP/pg-client" ]]; then
+            echo "$RUNNER_TEMP/pg-client/usr/lib/postgresql/18/bin" >> "$GITHUB_PATH"
+            echo "LD_LIBRARY_PATH=$RUNNER_TEMP/pg-client/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
+          fi
 
       - name: Migrate the test database
         run: DATABASE_URL="$SILO_TEST_DATABASE_URL" go run ./scripts/ci/migrate/ --migrate-only
@@ -769,9 +870,7 @@ jobs:
       - *libvips-restore
       - *libvips-install
 
-      # The image dev/compose.yml runs: the schema needs pgvector.
-      - name: Start Postgres
-        run: docker run -d --rm --cidfile "$RUNNER_TEMP/pg" -p 5432:5432 --tmpfs /var/lib/postgresql -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=silo_test pgvector/pgvector:pg18 > "$RUNNER_TEMP/pg.log" 2>&1 &
+      - *start-postgres
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -781,96 +880,18 @@ jobs:
         uses: ./.github/actions/setup-go
         id: setup-go
         with:
-          cache-name: db-pins-${{ matrix.shard }}
+          cache-name: test
+          read-only: 'true'
 
       - *libvips-save
 
-      - name: Wait for Postgres
-        run: |
-          # shellcheck disable=SC2016
-          timeout 60 sh -c 'until docker exec "$(cat "$RUNNER_TEMP/pg")" pg_isready -h 127.0.0.1 -U postgres -d silo_test; do sleep 1; done' || { cat "$RUNNER_TEMP/pg.log"; exit 1; }
+      - *wait-postgres
 
       - name: Migrate the test database
         run: DATABASE_URL="$SILO_TEST_DATABASE_URL" go run ./scripts/ci/migrate/ --migrate-only
 
-      # The backup tests in db-contracts.txt run pg_dump and pg_restore, which
-      # must be at least the server's major version, and the hosted runner's
-      # client is older than the pg18 server above. The backup package picks
-      # the newest major under /usr/lib/postgresql, so the older client can
-      # stay on PATH. apt reads only the Ubuntu sources and PGDG, whose key is
-      # checked against its published fingerprint and trusted for that source
-      # alone. The packages are cached per runner image, as libvips's are.
-      - name: Read the PostgreSQL client cache key
-        id: pg-client-cache-key
-        shell: bash
-        run: echo "key=postgresql-client-18-${ImageOS:?}-${ImageVersion:?}-${RUNNER_ARCH}" >> "$GITHUB_OUTPUT"
-
-      - name: Restore the PostgreSQL client packages
-        id: pg-client-cache
-        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/pg-client-debs/*.deb
-          key: ${{ steps.pg-client-cache-key.outputs.key }}
-
-      - name: Install the PostgreSQL 18 client
-        shell: bash
-        run: |
-          pg_dump=/usr/lib/postgresql/18/bin/pg_dump
-          if "$pg_dump" --version 2>/dev/null; then
-            exit 0
-          fi
-          test -f /etc/apt/sources.list.d/ubuntu.sources
-          apt_options=(
-            -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources
-            -o Dir::Etc::sourceparts=/etc/apt/pgdg.sources.d
-          )
-          mkdir -p "$RUNNER_TEMP/pg-client-debs"
-          apt_options+=(-o "Dir::Cache::archives=$RUNNER_TEMP/pg-client-debs")
-          debs=("$RUNNER_TEMP"/pg-client-debs/*.deb)
-          if [ -e "${debs[0]}" ]; then
-            echo "apt-get install cached"
-            if sudo apt-get "${apt_options[@]}" install -y --no-install-recommends --no-download "${debs[@]}"; then
-              "$pg_dump" --version
-              exit 0
-            fi
-          fi
-          key="$RUNNER_TEMP/pgdg.asc"
-          curl -fsSL --retry 3 -o "$key" https://apt.postgresql.org/pub/repos/apt/ACCC4CF8.asc
-          # apt trusts every key in the file, so it must hold exactly one
-          # primary key, PGDG's. A key's fpr record follows its pub or sub
-          # record; only the pub ones are primary keys.
-          fingerprints="$(gpg --show-keys --with-colons "$key" | awk -F: '$1 == "pub" { primary = 1 } $1 == "fpr" { if (primary) print $10; primary = 0 }')"
-          if [ "$fingerprints" != B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8 ]; then
-            echo "::error::The PGDG key file holds primary keys '${fingerprints//$'\n'/ }', not only the published one"
-            exit 1
-          fi
-          sudo install -D -m 0644 "$key" /etc/apt/keyrings/pgdg.asc
-          codename="$(. /etc/os-release && echo "$VERSION_CODENAME")"
-          printf '%s\n' 'Types: deb' 'URIs: https://apt.postgresql.org/pub/repos/apt' \
-            "Suites: ${codename}-pgdg" 'Components: main' 'Signed-By: /etc/apt/keyrings/pgdg.asc' \
-            | sudo install -D -m 0644 /dev/stdin /etc/apt/pgdg.sources.d/pgdg.sources
-          echo "apt-get update"
-          sudo apt-get "${apt_options[@]}" update
-          echo "apt-get install"
-          sudo apt-get "${apt_options[@]}" install -y --no-install-recommends postgresql-client-18
-          "$pg_dump" --version
-
-      - name: Save the PostgreSQL client packages
-        if: github.event_name != 'pull_request' && steps.pg-client-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ runner.temp }}/pg-client-debs/*.deb
-          key: ${{ steps.pg-client-cache.outputs.cache-primary-key }}
-
       - name: Run the query-budget pins
         run: make test-db-pins DB_PINS_SHARD=${{ matrix.shard }}/2
-
-      - name: Save the Go cache
-        if: success() && github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' && github.event_name != 'schedule'
-        uses: ./.github/actions/save-go-cache
-        with:
-          job-status: ${{ job.status }}
-          cache-key: ${{ steps.setup-go.outputs.cache-key }}
 
   # External sign-in tests are isolated from the query pins because several of
   # them intentionally create and mutate the same account state. Keeping them
@@ -890,8 +911,7 @@ jobs:
       - *libvips-restore
       - *libvips-install
 
-      - name: Start Postgres
-        run: docker run -d --rm --cidfile "$RUNNER_TEMP/pg" -p 5432:5432 --tmpfs /var/lib/postgresql -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=silo_test pgvector/pgvector:pg18 > "$RUNNER_TEMP/pg.log" 2>&1 &
+      - *start-postgres
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -901,14 +921,12 @@ jobs:
         uses: ./.github/actions/setup-go
         id: setup-go
         with:
-          cache-name: db-auth
+          cache-name: integration
+          read-only: 'true'
 
       - *libvips-save
 
-      - name: Wait for Postgres
-        run: |
-          # shellcheck disable=SC2016
-          timeout 60 sh -c 'until docker exec "$(cat "$RUNNER_TEMP/pg")" pg_isready -h 127.0.0.1 -U postgres -d silo_test; do sleep 1; done' || { cat "$RUNNER_TEMP/pg.log"; exit 1; }
+      - *wait-postgres
 
       - name: Migrate the test database
         run: DATABASE_URL="$SILO_TEST_DATABASE_URL" go run ./scripts/ci/migrate/ --migrate-only
@@ -931,13 +949,6 @@ jobs:
           (cd internal/auth && "$RUNNER_TEMP/race/auth.test" -test.run='^(TestExternalSignIn|TestProviderRecheck|TestGroupMapping|TestAccountGroupManagement|TestPGOAuthStore|TestOAuthNativeFlowAcrossNodes|TestOAuthNativeStartOrigin|TestOAuthWebFlowBrowserBinding|TestOAuthUnredeemedCode|TestOAuthLinkFlow|TestOAuthForcedLink|TestLinkCredentialsIdentity|TestNetworkSignIn|TestNetworkIdentity|TestLinkNetworkIdentity|TestLocalPasswordPolicy|TestPasswordLoginRouting|TestIdentityService|TestConcurrentFirstSignInCreatesOneAccount|TestEnableAccountLocalLogin|TestSignupRefusedWhileLocalLoginIsOff|TestSignupRechecksLocalPolicyBeforeSpendingInvite).*DB$' -test.count=1 -test.timeout=10m)
           (cd internal/jellycompat && "$RUNNER_TEMP/race/jellycompat.test" -test.run='^TestLoginPINConventionStaysLocalDB$' -test.count=1 -test.timeout=10m)
           (cd internal/plugins && "$RUNNER_TEMP/race/plugins.test" -test.run='^TestUpsertAuthBindingAllows(OneEnabledProvider|NetworkProviderBesidePrimary)$' -test.count=1 -test.timeout=10m)
-
-      - name: Save the Go cache
-        if: success() && github.ref_name == github.event.repository.default_branch && github.event_name != 'pull_request' && github.event_name != 'schedule'
-        uses: ./.github/actions/save-go-cache
-        with:
-          job-status: ${{ job.status }}
-          cache-key: ${{ steps.setup-go.outputs.cache-key }}
 
   web:
     name: Web ${{ matrix.part }}
