@@ -4653,7 +4653,7 @@ func main() {
 			// Image writes for Jellyfin poster managers go through the native
 			// admin image and collection handlers.
 			if imageSvc, ok := deps.MetadataService.(handlers.ImageService); ok && deps.PluginImageResolver != nil {
-				itemImages := handlers.NewAdminImageHandler(itemRepo, seasonRepo, episodeRepo, &handlers.PoolFolderLookup{Pool: deps.DB}, imageSvc, deps.PluginImageResolver, detailSvc)
+				itemImages := handlers.NewAdminImageHandler(itemRepo, seasonRepo, episodeRepo, &handlers.PoolFolderLookup{Pool: deps.DB}, imageSvc, deps.PluginImageResolver, compatDeps.DetailSvc)
 				itemImages.EventsHub = deps.EventsHub
 				itemImages.EventBus = deps.EventBus
 				editor := &compatArtworkEditor{items: itemImages, resolver: deps.PluginImageResolver}
