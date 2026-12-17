@@ -656,6 +656,12 @@ The serving host decides the class of a path, never the client.
   Nothing stores the raw address. The key of a regular request classifies the
   address alone, so a LAN request that also holds a direct path keeps the
   `local` key.
+- An Auto start or replan over the direct path that carries no estimate plans
+  under the direct key's reading only while that key holds a current probe,
+  which clients store only from a test the viewer starts. A playback sample
+  there raises the probe and
+  plans nothing alone (`connectionstore.PlanningReading`): it is a lower bound,
+  and a low-bitrate title would otherwise cap every later Direct start.
 
 ## Direct Only Rule
 
@@ -670,6 +676,14 @@ media. The native handlers compile routes only through `deviceRouteRequestV3`,
 anywhere else in the native handlers, so a path that picks, reuses or counts a
 route cannot skip the rule. `nodepool.MediaReachableVia` and `Node.MediaURLFor`
 stay as a second guard at the node and URL level.
+
+Subtitle and font URLs never name a proxy in any plan. `SubtitleStreamURLV3`,
+`DownloadedSubtitleStreamURLV3` and `SubtitleFontBundleURLV3` in
+`internal/playback/subtitle_inventory_v3.go` build them relative, and
+`subtitle.artifact.url` is one of them, so the API host serves them. The local
+route that carries a `direct_only` device's regular stream therefore reaches
+them too (client rule 5 in the
+[API document](../direct-connections-api.md#client-contract)).
 
 The rule holds for start, replan, seek and the probe redirect. A seek reads the
 device like any other replan. It holds when the device's enrollment cannot be read:
