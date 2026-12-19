@@ -3775,6 +3775,8 @@ func (s *MetadataService) mergeAndPersist(
 		contentType,
 		itemWriteSteps{
 			sidecar:            sidecarRecord,
+			movieFileID:        req.movieFileID,
+			fieldsOnly:         req.writesFieldsOnly(),
 			identityChosen:     req.Mode == ModeIdentify,
 			clearLocalizations: clearLocalizations,
 			clearChildEdits:    replacesShow,
@@ -3988,7 +3990,7 @@ func (s *MetadataService) mergeAndPersist(
 	if req.Mode == ModeInitialMatch && req.FolderID != "" {
 		folderID := 0
 		fmt.Sscanf(req.FolderID, "%d", &folderID)
-		if err := s.upsertLibraryMembershipIfMatched(ctx, contentID, item.Status, folderID); err != nil {
+		if err := s.upsertLibraryMembershipIfMatched(ctx, contentID, item.Status, folderID, req.movieFileID); err != nil {
 			s.logLibraryMembershipError("ensuring matched library membership", contentID, folderID, err)
 		}
 	}
@@ -4061,6 +4063,8 @@ func (s *MetadataService) clearUnlistedCredits(ctx context.Context, contentID st
 // providers no longer list, a reset, an identity correction or a book's
 // Identify dropping its work ids, and the work ids the providers' answers claim.
 type itemWriteSteps struct {
+	movieFileID int
+	fieldsOnly  bool
 	// sidecar, when set, stores the sidecar record of the files an initial match
 	// read, in the transaction that moves the item to matched, when the row was
 	// absent or a skeleton (writeItemWithMatchRecord).
@@ -4225,8 +4229,22 @@ func (s *MetadataService) persistItemAndProviderIDsOnceTx(
 	}
 	defer tx.Rollback(ctx) //nolint:errcheck
 
+	if err := guardMovieMatch(ctx, tx, steps.movieFileID); err != nil {
+		return err
+	}
 	if err := catalog.GuardMetadataCurationItems(ctx, tx, item.ContentID); err != nil {
 		return err
+	}
+	// A conversion to an extra may have removed the movie since the merge
+	// read it. Hold the existing row through the fields-only upsert.
+	if steps.fieldsOnly {
+		tag, err := tx.Exec(ctx, "SELECT 1 FROM media_items WHERE content_id=$1 FOR UPDATE", item.ContentID)
+		if err != nil {
+			return err
+		}
+		if tag.RowsAffected() == 0 {
+			return catalog.ErrItemNotFound
+		}
 	}
 	// A Reset to Provider drops the stored locks before the upsert, whose
 	// artwork columns read them, and commits or fails with the reset's values.
@@ -9785,6 +9803,13 @@ func (s *MetadataService) createOrFindSkeleton(ctx context.Context, file *models
 	))
 	defer unlockDedup()
 
+	// A scan can convert this file to a trailer between the link and
+	// membership writes, including when another library owns the movie.
+	var movieFileID int
+	if res.Type == matchContentTypeMovie {
+		movieFileID = file.ID
+	}
+
 	// Dedup 1: confirmed content-group ownership always wins, including for
 	// movies. Provisional claims are intentionally ignored.
 	if contentGroupKey != "" && s.groupClaimRepo != nil && !splitPinned {
@@ -9815,7 +9840,7 @@ func (s *MetadataService) createOrFindSkeleton(ctx context.Context, file *models
 				if linkErr := s.fileRepo.UpdateContentID(ctx, file.ID, file.FilePath, existing.ContentID); linkErr != nil {
 					return nil, fmt.Errorf("linking file to confirmed root item: %w", linkErr)
 				}
-				if err := s.upsertLibraryMembership(ctx, existing.ContentID, folderID); err != nil {
+				if err := s.upsertLibraryMembership(ctx, existing.ContentID, folderID, movieFileID); err != nil {
 					s.logLibraryMembershipError("upserting confirmed root membership", existing.ContentID, folderID, err)
 				}
 				res.ContentID = existing.ContentID
@@ -9836,7 +9861,7 @@ func (s *MetadataService) createOrFindSkeleton(ctx context.Context, file *models
 			if linkErr := s.fileRepo.UpdateContentID(ctx, file.ID, file.FilePath, existingContentID); linkErr != nil {
 				return nil, fmt.Errorf("linking file to existing root item: %w", linkErr)
 			}
-			if err := s.upsertLibraryMembership(ctx, existingContentID, folderID); err != nil {
+			if err := s.upsertLibraryMembership(ctx, existingContentID, folderID, movieFileID); err != nil {
 				s.logLibraryMembershipError("upserting existing root item membership", existingContentID, folderID, err)
 			}
 			res.ContentID = existingContentID
@@ -9859,7 +9884,7 @@ func (s *MetadataService) createOrFindSkeleton(ctx context.Context, file *models
 			if linkErr := s.fileRepo.UpdateContentID(ctx, file.ID, file.FilePath, existingContentID); linkErr != nil {
 				return nil, fmt.Errorf("linking file to existing group item: %w", linkErr)
 			}
-			if err := s.upsertLibraryMembership(ctx, existingContentID, folderID); err != nil {
+			if err := s.upsertLibraryMembership(ctx, existingContentID, folderID, movieFileID); err != nil {
 				s.logLibraryMembershipError("upserting existing group item membership", existingContentID, folderID, err)
 			}
 			res.ContentID = existingContentID
@@ -9907,7 +9932,7 @@ func (s *MetadataService) createOrFindSkeleton(ctx context.Context, file *models
 				if linkErr := s.fileRepo.UpdateContentID(ctx, file.ID, file.FilePath, existing.ContentID); linkErr != nil {
 					return nil, fmt.Errorf("linking file to existing item: %w", linkErr)
 				}
-				if err := s.upsertLibraryMembership(ctx, existing.ContentID, folderID); err != nil {
+				if err := s.upsertLibraryMembership(ctx, existing.ContentID, folderID, movieFileID); err != nil {
 					s.logLibraryMembershipError("upserting existing external-id membership", existing.ContentID, folderID, err)
 				}
 			}
@@ -9977,7 +10002,7 @@ func (s *MetadataService) createOrFindSkeleton(ctx context.Context, file *models
 			if linkErr := s.fileRepo.UpdateContentID(ctx, file.ID, file.FilePath, contentID); linkErr != nil {
 				return nil, fmt.Errorf("linking file to existing group item: %w", linkErr)
 			}
-			if err := s.upsertLibraryMembership(ctx, contentID, folderID); err != nil {
+			if err := s.upsertLibraryMembership(ctx, contentID, folderID, movieFileID); err != nil {
 				s.logLibraryMembershipError("upserting existing group item membership", contentID, folderID, err)
 			}
 			res.ContentID = contentID
@@ -10011,7 +10036,7 @@ func (s *MetadataService) createOrFindSkeleton(ctx context.Context, file *models
 		}
 		return nil, errors.Join(fmt.Errorf("validating skeleton folder before membership: %w", err), unlinkErr)
 	}
-	if err := s.upsertLibraryMembership(ctx, contentID, folderID); err != nil {
+	if err := s.upsertLibraryMembership(ctx, contentID, folderID, movieFileID); err != nil {
 		unlinkErr := s.unlinkSkeletonFile(ctx, file.ID, contentID)
 		if cleanupErr := s.deleteCreatedSkeleton(ctx, contentID); cleanupErr != nil {
 			slog.WarnContext(ctx, "metadata: failed to clean up membershipless skeleton", "component", "metadata",
@@ -10244,9 +10269,12 @@ func (s *MetadataService) updateItemStatus(ctx context.Context, contentID, statu
 // upsertLibraryMembership creates a library membership for the given item
 // regardless of status. Pending and unmatched items are now visible in library
 // browse results so users can see and manually match them.
-func (s *MetadataService) upsertLibraryMembership(ctx context.Context, contentID string, folderID int) error {
+func (s *MetadataService) upsertLibraryMembership(ctx context.Context, contentID string, folderID, movieFileID int) error {
 	if s == nil || s.libraryRepo == nil || folderID <= 0 || contentID == "" {
 		return nil
+	}
+	if repo, ok := s.libraryRepo.(*catalog.LibraryItemRepository); ok && movieFileID != 0 {
+		return repo.UpsertForMovieFile(ctx, contentID, folderID, movieFileID)
 	}
 	return s.libraryRepo.Upsert(ctx, contentID, folderID, time.Now())
 }
@@ -10255,15 +10283,11 @@ func (s *MetadataService) upsertLibraryMembership(ctx context.Context, contentID
 // item's status is "matched". This is kept for the mergeAndPersist flow where
 // the item was just enriched and is known to be matched; the caller passes the
 // status it stored rather than reading the row back.
-func (s *MetadataService) upsertLibraryMembershipIfMatched(ctx context.Context, contentID, status string, folderID int) error {
-	if s == nil || s.libraryRepo == nil || folderID <= 0 || contentID == "" {
-		return nil
-	}
+func (s *MetadataService) upsertLibraryMembershipIfMatched(ctx context.Context, contentID, status string, folderID, movieFileID int) error {
 	if status != "matched" {
 		return nil
 	}
-
-	return s.libraryRepo.Upsert(ctx, contentID, folderID, time.Now())
+	return s.upsertLibraryMembership(ctx, contentID, folderID, movieFileID)
 }
 
 func (s *MetadataService) logLibraryMembershipError(action, contentID string, folderID int, err error) {
@@ -10622,6 +10646,20 @@ func (s *MetadataService) rebindItemOnto(ctx context.Context, fromContentID, toC
 				FROM media_items src
 				WHERE dest.content_id = $2 AND src.content_id = $1
 				  AND src.identity_chosen_at IS NOT NULL
+			`,
+			args: []any{fromContentID, toContentID},
+		},
+		{
+			// Custom tags are curator data no provider restores, and a
+			// profile's excluded tags read them: the survivor keeps both
+			// rows' tags.
+			name: "keep custom tags",
+			sql: `
+				UPDATE media_items dest
+				SET custom_tags = ` + mergedCustomTagsSQL + `
+				FROM media_items src
+				WHERE dest.content_id = $2 AND src.content_id = $1
+				  AND src.custom_tags <> '{}'
 			`,
 			args: []any{fromContentID, toContentID},
 		},
