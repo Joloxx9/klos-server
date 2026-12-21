@@ -448,6 +448,22 @@ const FIREFOX_STALL_BUFFERED_MS = 2_000;
 // stream at the paused position instead. The value sits well inside the
 // default window.
 const PROGRESSIVE_REMUX_IDLE_REOPEN_MS = 60_000;
+// A paused progressive remux in a hidden tab still holds its response open,
+// and the browser stops reading it once its buffer is full. Over HTTP/2 or
+// HTTP/3 every tab of the site shares one connection, and the bytes such a
+// stream received but nobody read count against that connection's receive
+// window: a few paused tabs fill it, and every other request of the site
+// waits behind them. After this long hidden and paused, the player lets go of
+// the stream and reopens it at the same position, still paused, when the tab
+// is shown again, or at once when something plays it meanwhile.
+const HIDDEN_PAUSED_RELEASE_MS = 15_000;
+
+interface ReopenProgressiveRemuxOptions {
+  /** Where to reopen; the element's own position when absent. */
+  position?: number;
+  /** Whether the reopened stream plays; true when absent. */
+  play?: boolean;
+}
 // How often a rejected autoplay is retried, and how many times. A transport
 // swap tears the previous source down with `load()`, and the media element load
 // algorithm is required to reject any play that is still pending with an
@@ -738,6 +754,9 @@ export function VideoPlayer({
   // When the current transport last stopped playing, or null while it plays.
   // Only a transport that has opened, shown a frame, or settled paused counts.
   const transportIdleSinceRef = useRef<number | null>(null);
+  // Where a progressive remux was released while hidden and paused (see
+  // HIDDEN_PAUSED_RELEASE_MS), or null while the element holds its stream.
+  const releasedAtRef = useRef<number | null>(null);
   const connectionStatusRef = useRef(connectionStatus);
   connectionStatusRef.current = connectionStatus;
   const transportFailedForPlanRevisionRef = useRef<number | null>(null);
@@ -807,7 +826,9 @@ export function VideoPlayer({
   const roomStallTimesRef = useRef<number[]>([]);
   const lowerQualityOfferedRef = useRef(false);
   const performPlayerSeekRef = useRef<(seconds: number) => boolean | Promise<boolean>>(() => false);
-  const reopenIdleProgressiveRemuxRef = useRef<() => void>(() => {});
+  const reopenIdleProgressiveRemuxRef = useRef<(options?: ReopenProgressiveRemuxOptions) => void>(
+    () => {},
+  );
   const reportRoomReadyRef = useRef<() => { ok: boolean }>(() => ({ ok: false }));
 
   // Playback state
@@ -2000,65 +2021,96 @@ export function VideoPlayer({
   // What to do once the plan change in flight settles without replacing the
   // stream, and the plan revision it would replace.
   const afterPlanChangeRef = useRef<{ revision: number; run: () => void } | null>(null);
-  const reopenIdleProgressiveRemux = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || !isProgressiveRemux || watchTogetherRoomId) return;
-    if (connectionStatusRef.current !== "connected") return;
-    // A seek inside the buffer that the element has not reached yet is where
-    // the viewer wants to be.
-    const position =
-      pendingSeekTimeRef.current ?? toMediaTime(video.currentTime, timelineOffsetRef.current);
-    // The session reads the play intent when a new plan lands, which can be
-    // before the effect that reports this play has run. That includes the
-    // plan of a change already in flight.
-    onPlaybackStateChange?.({
-      currentTime: position,
-      duration: durationRef.current,
-      playing: true,
-    });
-    const revision = planRevisionRef.current;
-    if (planChangeInFlightRef.current) {
-      afterPlanChangeRef.current = {
-        revision,
-        // A viewer who paused meanwhile is still on the idle stream; the next
-        // play reopens it.
-        run: () => {
-          if (videoRef.current?.paused) transportIdleSinceRef.current = 0;
-          else reopenIdleProgressiveRemuxRef.current();
-        },
-      };
-      return;
-    }
-    // When the reopen does not take, the session may have expired during the
-    // pause or the route may no longer be granted. The reconnect replans or
-    // starts a new attempt at the same position, unless another plan already
-    // replaced this stream or the viewer has left.
-    const reconnect = () => {
-      if (!isMountedRef.current) return;
-      if (planRevisionRef.current !== revision) return;
+  const reopenIdleProgressiveRemux = useCallback(
+    (options?: ReopenProgressiveRemuxOptions) => {
+      const video = videoRef.current;
+      if (!video || !isProgressiveRemux || watchTogetherRoomId) return;
       if (connectionStatusRef.current !== "connected") return;
-      onConnectionLost?.(position, !video.paused);
-    };
-    // A change can still look in flight here: this reopen's own replan until
-    // its answer renders, or a version switch that started meanwhile. The
-    // reconnect waits for it to settle, so a switch that lands a plan
-    // replaces the stream instead, and a failed reopen reconnects once rather
-    // than reopening again.
-    const fallBack = () => {
-      if (planChangeInFlightRef.current) afterPlanChangeRef.current = { revision, run: reconnect };
-      else reconnect();
-    };
-    const accepted = reanchorAt(position);
-    if (accepted === false) fallBack();
-    else if (accepted !== true) accepted.then((ok) => ok || fallBack(), fallBack);
-  }, [
-    isProgressiveRemux,
-    onConnectionLost,
-    onPlaybackStateChange,
-    reanchorAt,
-    watchTogetherRoomId,
-  ]);
+      // A seek inside the buffer that the element has not reached yet is where
+      // the viewer wants to be. A released stream has no position of its own.
+      const position =
+        options?.position ??
+        pendingSeekTimeRef.current ??
+        toMediaTime(video.currentTime, timelineOffsetRef.current);
+      // The session reads the play intent when a new plan lands, which can be
+      // before the effect that reports this play has run. That includes the
+      // plan of a change already in flight.
+      onPlaybackStateChange?.({
+        currentTime: position,
+        duration: durationRef.current,
+        playing: options?.play ?? true,
+      });
+      const revision = planRevisionRef.current;
+      if (planChangeInFlightRef.current) {
+        afterPlanChangeRef.current = {
+          revision,
+          // A viewer who paused meanwhile is still on the idle stream; the next
+          // play reopens it. A released stream has nothing to play from, so it
+          // reopens anyway.
+          run: () => {
+            if (!options && videoRef.current?.paused) transportIdleSinceRef.current = 0;
+            else reopenIdleProgressiveRemuxRef.current(options);
+          },
+        };
+        return;
+      }
+      // When the reopen does not take, the session may have expired during the
+      // pause or the route may no longer be granted. The reconnect replans or
+      // starts a new attempt at the same position, unless another plan already
+      // replaced this stream or the viewer has left.
+      const reconnect = () => {
+        if (!isMountedRef.current) return;
+        if (planRevisionRef.current !== revision) return;
+        if (connectionStatusRef.current !== "connected") return;
+        onConnectionLost?.(position, !video.paused);
+      };
+      // A change can still look in flight here: this reopen's own replan until
+      // its answer renders, or a version switch that started meanwhile. The
+      // reconnect waits for it to settle, so a switch that lands a plan
+      // replaces the stream instead, and a failed reopen reconnects once rather
+      // than reopening again.
+      const fallBack = () => {
+        if (planChangeInFlightRef.current)
+          afterPlanChangeRef.current = { revision, run: reconnect };
+        else reconnect();
+      };
+      const accepted = reanchorAt(position);
+      if (accepted === false) fallBack();
+      else if (accepted !== true) accepted.then((ok) => ok || fallBack(), fallBack);
+    },
+    [isProgressiveRemux, onConnectionLost, onPlaybackStateChange, reanchorAt, watchTogetherRoomId],
+  );
   reopenIdleProgressiveRemuxRef.current = reopenIdleProgressiveRemux;
+
+  // See HIDDEN_PAUSED_RELEASE_MS. Only a stream that has opened and sits
+  // paused is released; a playing one, a room's, and one in picture-in-picture
+  // keep theirs.
+  useEffect(() => {
+    if (!pageHidden || playing || !isProgressiveRemux || watchTogetherRoomId) return;
+    const timer = setTimeout(() => {
+      const video = videoRef.current;
+      if (!video || !video.paused || releasedAtRef.current !== null) return;
+      if (connectionStatusRef.current !== "connected" || planChangeInFlightRef.current) return;
+      if (transportIdleSinceRef.current === null) return;
+      if (video.readyState === HTMLMediaElement.HAVE_NOTHING) return;
+      if (document.pictureInPictureElement === video) return;
+      const position =
+        pendingSeekTimeRef.current ?? toMediaTime(video.currentTime, timelineOffsetRef.current);
+      releasedAtRef.current = position;
+      // The controls stay where the viewer left off while the element is empty.
+      rememberPendingSeek(position);
+      video.removeAttribute("src");
+      video.load();
+    }, HIDDEN_PAUSED_RELEASE_MS);
+    return () => clearTimeout(timer);
+  }, [isProgressiveRemux, pageHidden, playing, rememberPendingSeek, watchTogetherRoomId]);
+
+  useEffect(() => {
+    const position = releasedAtRef.current;
+    if (pageHidden || position === null) return;
+    releasedAtRef.current = null;
+    reopenIdleProgressiveRemuxRef.current({ position, play: false });
+  }, [pageHidden]);
 
   useEffect(() => {
     const waiting = afterPlanChangeRef.current;
@@ -3071,6 +3123,7 @@ export function VideoPlayer({
     stopDraining();
     streamFramedRef.current = false;
     transportIdleSinceRef.current = null;
+    releasedAtRef.current = null;
     const video = videoRef.current;
     if (!video || !isPlayerReady || startupGuardRef.current?.hasFailed()) return;
     transportStartupPendingRef.current = true;
@@ -3775,6 +3828,14 @@ export function VideoPlayer({
       setPlaying(true);
       const idleSince = transportIdleSinceRef.current;
       transportIdleSinceRef.current = null;
+      // Something played a released stream while its tab is hidden (media
+      // keys, a headset): reopen it playing.
+      const released = releasedAtRef.current;
+      if (released !== null) {
+        releasedAtRef.current = null;
+        reopenIdleProgressiveRemuxRef.current({ position: released, play: true });
+        return;
+      }
       if (idleSince !== null && Date.now() - idleSince >= PROGRESSIVE_REMUX_IDLE_REOPEN_MS) {
         reopenIdleProgressiveRemuxRef.current();
       }

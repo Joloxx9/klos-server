@@ -301,7 +301,89 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+/** Shows or hides the page, as switching browser tabs does. */
+function setPageHidden(hidden: boolean) {
+  Object.defineProperty(document, "visibilityState", {
+    configurable: true,
+    value: hidden ? "hidden" : "visible",
+  });
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+}
+
+/** Runs the player's timers `ms` ahead, then hands time back to the real clock. */
+function afterHidden(ms: number) {
+  act(() => {
+    vi.advanceTimersByTime(ms);
+  });
+  vi.useRealTimers();
+}
+
 describe("VideoPlayer with the playback session: reconnect", () => {
+  // A paused remux in a hidden tab holds a response the browser stopped
+  // reading. Over HTTP/2 or HTTP/3 a few such tabs fill the connection every
+  // tab of the site shares, and the rest of the site stops answering.
+  it("releases a paused remux in a hidden tab and reopens it paused when the tab returns", async () => {
+    const remuxPlan = directPlan({
+      delivery: "server_remux_progressive",
+      timeline: { ...directPlan().timeline, can_seek_anywhere: false },
+    });
+    const requests = stubServer({
+      start: () => jsonResponse(playable("session-1", remuxPlan), 201),
+      replan: () => jsonResponse(playable("session-1", { ...remuxPlan, plan_id: "plan:reopened" })),
+    });
+    renderHarness();
+    const video = await startWatching();
+    Object.defineProperty(video, "paused", { configurable: true, value: true });
+    Object.defineProperty(video, "readyState", { configurable: true, value: 4 });
+    fireEvent.pause(video);
+
+    try {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      setPageHidden(true);
+      afterHidden(15_000);
+
+      expect(video.getAttribute("src")).toBeNull();
+      expect(requests.replans).toHaveLength(0);
+
+      setPageHidden(false);
+      await waitFor(() => expect(sessionRef.current?.plan?.plan_id).toBe("plan:reopened"));
+      expect(requests.replans.map(({ body }) => body.operation)).toEqual(["seek_reanchor"]);
+      expect(sessionRef.current?.shouldAutoPlay).toBe(false);
+    } finally {
+      vi.useRealTimers();
+      Reflect.deleteProperty(document, "visibilityState");
+    }
+  });
+
+  it("keeps the stream of a remux that plays in a hidden tab", async () => {
+    const remuxPlan = directPlan({
+      delivery: "server_remux_progressive",
+      timeline: { ...directPlan().timeline, can_seek_anywhere: false },
+    });
+    const requests = stubServer({
+      start: () => jsonResponse(playable("session-1", remuxPlan), 201),
+      replan: () => jsonResponse(playable("session-1", { ...remuxPlan, plan_id: "plan:reopened" })),
+    });
+    renderHarness();
+    const video = await startWatching();
+    Object.defineProperty(video, "readyState", { configurable: true, value: 4 });
+
+    try {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      setPageHidden(true);
+      afterHidden(60_000);
+
+      expect(video.getAttribute("src")).toBeTruthy();
+      setPageHidden(false);
+      expect(requests.replans).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+      Reflect.deleteProperty(document, "visibilityState");
+    }
+  });
+
   it("leaves a session an administrator ended when a resumed remux reopens", async () => {
     const remuxPlan = directPlan({
       delivery: "server_remux_progressive",
