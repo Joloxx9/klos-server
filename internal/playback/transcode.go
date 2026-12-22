@@ -1939,9 +1939,13 @@ func appendHWAccelArgs(args []string, opts TranscodeOpts) []string {
 			args = append(args, "-hwaccel", "vaapi", "-hwaccel_output_format", "vaapi")
 			// Each extra host decode thread retains a 4K surface. Leave
 			// room for concurrent subtitle jobs on the A310.
-			if opts.sdrCaps.qsvOneThread &&
-				!opts.gpuSubtitleScaleFailed && opts.ToneMapMode == "" {
+			fewCaptionThreads := limitCaptionThreads(opts)
+			if oneThreadToneMapDecode(opts) || fewCaptionThreads ||
+				opts.sdrCaps.qsvOneThread && !opts.gpuSubtitleScaleFailed && opts.ToneMapMode == "" {
 				args = append(args, "-threads:v:0", "1")
+			}
+			if fewCaptionThreads {
+				args = append(args, "-filter_threads", captionFilterThreads)
 			}
 		}
 		args = append(args, "-noautorotate")
@@ -1965,7 +1969,9 @@ func appendHWAccelArgs(args []string, opts TranscodeOpts) []string {
 			// delayed the first HLS segment on Radeon, so retain auto threading.
 			if opts.sdrCaps.amdTextThreads {
 				args = append(args, "-threads:v", "1", "-filter_threads", "4")
-			} else if opts.sdrCaps.amdVAAPI == sdrCapYes && opts.SourceVideoProgressive &&
+			} else if limitCaptionThreads(opts) {
+				args = append(args, "-threads:v", "1", "-filter_threads", captionFilterThreads)
+			} else if oneThreadToneMapDecode(opts) || opts.sdrCaps.amdVAAPI == sdrCapYes && opts.SourceVideoProgressive &&
 				opts.SourceFrameRate > 0 && opts.SourceFrameRate <= 30 &&
 				!opts.SubtitleBurnIn && isAVCOrHEVCSource(opts.SourceVideoCodec) {
 				args = append(args, "-threads:v", "1")
@@ -2034,6 +2040,29 @@ func appendHWAccelArgs(args []string, opts TranscodeOpts) []string {
 		}
 	}
 	return args
+}
+
+// oneThreadToneMapDecode reports whether a VAAPI-decoded tone map should decode
+// on one host thread. FFmpeg otherwise starts a thread per CPU, and each one
+// keeps another 4K P010 surface of GPU memory without decoding any faster.
+// Image-based subtitles keep the extra threads: their canvas is drawn and
+// uploaded by the CPU, and one decoder thread makes FFmpeg redraw it for far
+// more frames. NVENC keeps them too, since NVDEC decodes slower with one.
+func oneThreadToneMapDecode(opts TranscodeOpts) bool {
+	return opts.ToneMapMode == tonemap.ModeHardware && !bitmapBurnInActive(opts)
+}
+
+// captionFilterThreads is the filter thread count limitCaptionThreads selects.
+const captionFilterThreads = "2"
+
+// limitCaptionThreads reports whether text burned into a GPU-decoded picture up
+// to 1080p should run on few threads. FFmpeg downloads the picture, scales it
+// and draws the text on the CPU. With a filter thread per core, handing out a
+// picture this small costs about as much CPU time as scaling it. 4K keeps more
+// threads, which it needs to stay ahead of playback.
+func limitCaptionThreads(opts TranscodeOpts) bool {
+	return opts.ToneMapMode == "" && textSubtitleBurnInActive(opts) && opts.SourceVideoProgressive &&
+		opts.SourceVideoHeight > 0 && opts.SourceVideoHeight <= 1080
 }
 
 // inputProbeBudget returns the -analyzeduration and -probesize for an FFmpeg
@@ -3297,13 +3326,13 @@ func cudaToneMappedBitmapSubtitleGraph(opts TranscodeOpts, subInput string) stri
 	if fit {
 		if opts.ToneMapFilter == tonemap.HardwareFilterSiloCUDA {
 			height, _ := scaleTargetHeight(opts.TargetResolution)
-			mainPrefix = tonemap.SourceParameters(opts.ToneMapSourceKind) + "," + tonemap.CUDAFilterWith(opts.ToneMapFilter, opts.ToneMapSourceKind, height) + "," + nvencOverlayScaleFilter("")
+			mainPrefix = tonemap.SourceParameters(opts.ToneMapSourceKind) + "," + tonemap.CUDAFilterWith(opts.ToneMapFilter, opts.ToneMapSourceKind, height)
 		} else {
-			mainPrefix = tonemap.SourceParameters(opts.ToneMapSourceKind) + "," + tonemap.CUDAFilterWith(opts.ToneMapFilter, opts.ToneMapSourceKind, 0) + "," + nvencOverlayScaleFilter(opts.TargetResolution)
+			mainPrefix = joinFilters(tonemap.SourceParameters(opts.ToneMapSourceKind), tonemap.CUDAFilterWith(opts.ToneMapFilter, opts.ToneMapSourceKind, 0), nvencFittedMainFilter(opts.TargetResolution))
 		}
 		postTail = nvencScaleFilter("") + "," + tonemap.HDRMetadataRemovalFilter()
 	} else {
-		mainPrefix = tonemap.SourceParameters(opts.ToneMapSourceKind) + "," + tonemap.CUDAFilterWith(opts.ToneMapFilter, opts.ToneMapSourceKind, 0) + "," + nvencOverlayScaleFilter("")
+		mainPrefix = tonemap.SourceParameters(opts.ToneMapSourceKind) + "," + tonemap.CUDAFilterWith(opts.ToneMapFilter, opts.ToneMapSourceKind, 0) + "," + nvencOverlayFormatFilter
 		postTail = nvencScaleFilter(opts.TargetResolution) + "," + tonemap.HDRMetadataRemovalFilter()
 	}
 	return gpuBitmapSubtitleGraph(mainPrefix, subInput, cudaBitmapSubtitleUploadFilter, overlayCUDAFilter, postTail, fit)
@@ -3873,6 +3902,13 @@ func vtGPUTextSubtitleEligible(opts TranscodeOpts) bool {
 // video size to 1920x1080, keeps chroma offsets even-aligned on YUVA420P
 // overlays, and works uniformly with overlay_opencl's integer-only x/y and
 // overlay_vaapi's init-time coordinate evaluation.
+//
+// overlay_cuda draws on the main picture itself. If the fit still holds that
+// picture, FFmpeg copies it first, and the copy gets the padded height of its
+// GPU surface (1088 rows for 1080), so the frame comes out squeezed with a
+// green strip below. Converting to yuv420p after the split gives overlay_cuda
+// a picture nothing else holds. passthrough=0 makes scale_cuda write a new
+// picture even if the video is yuv420p already.
 func gpuBitmapSubtitleGraph(mainPrefix, subInput, subUpload, gpuOverlay, postTail string, fit bool) string {
 	overlayTail := joinFilters(gpuOverlay, postTail)
 	if !fit {
@@ -3885,9 +3921,14 @@ func gpuBitmapSubtitleGraph(mainPrefix, subInput, subUpload, gpuOverlay, postTai
 	if mainPrefix != "" {
 		mainSplit = "[0:v:0]" + mainPrefix + ",split=3[bsmain][bsref1][bsref2];"
 	}
+	mainPad, ownPicture := "[bsmain]", ""
+	if gpuOverlay == overlayCUDAFilter {
+		mainPad = "[bsdraw]"
+		ownPicture = "[bsmain]" + nvencOverlayFormatFilter + ":passthrough=0" + mainPad + ";"
+	}
 	return mainSplit +
 		gpuFittedSubtitleSubgraph(subInput, subUpload) +
-		"[bsmain][sub]" + overlayTail + "[vout]"
+		ownPicture + mainPad + "[sub]" + overlayTail + "[vout]"
 }
 
 // gpuFittedSubtitleSubgraph builds the CPU PGS fit-and-pad subgraph feeding
@@ -4058,14 +4099,15 @@ func appendBitmapSubtitleBurnInArgs(args []string, opts TranscodeOpts) []string 
 		if nvencGPUOverlayActive(opts) {
 			// GPU composite on CUDA: normalize NV12/P010LE decoded surfaces to
 			// YUV420P (overlay_cuda takes a YUVA420P overlay only over YUV420P),
-			// composite on GPU, then convert back to NV12 for NVENC.
+			// composite on GPU, then convert back to NV12 for NVENC. A fitted
+			// graph converts to YUV420P itself, after its split.
 			fit := fitsBitmapSubtitle(opts)
 			var mainPrefix, postTail string
 			if fit {
-				mainPrefix = nvencOverlayScaleFilter(opts.TargetResolution)
+				mainPrefix = nvencFittedMainFilter(opts.TargetResolution)
 				postTail = nvencScaleFilter("")
 			} else {
-				mainPrefix = nvencOverlayScaleFilter("")
+				mainPrefix = nvencOverlayFormatFilter
 				postTail = nvencScaleFilter(opts.TargetResolution)
 			}
 			graph = gpuBitmapSubtitleGraph(mainPrefix, subInput, cudaBitmapSubtitleUploadFilter, overlayCUDAFilter, postTail, fit)
@@ -4300,16 +4342,19 @@ func nvencScaleFilter(res string) string {
 	return "scale_cuda=format=nv12"
 }
 
-// nvencOverlayScaleFilter converts CUDA video surfaces (nv12 or p010le) to
-// yuv420p on the GPU, the only main format overlay_cuda accepts under a
-// yuva420p overlay, optionally scaling to the target resolution in the same
-// pass.
-func nvencOverlayScaleFilter(res string) string {
-	if height, ok := scaleTargetHeight(res); ok {
-		return fmt.Sprintf("scale_cuda=w=-2:h=%d:format=yuv420p", height)
+// nvencFittedMainFilter scales CUDA video to the target resolution ahead of a
+// fitted bitmap subtitle overlay, or returns nothing when there is no target.
+func nvencFittedMainFilter(res string) string {
+	if _, ok := scaleTargetHeight(res); !ok {
+		return ""
 	}
-	return "scale_cuda=format=yuv420p"
+	return nvencScaleFilter(res)
 }
+
+// nvencOverlayFormatFilter converts CUDA video surfaces (nv12 or p010le) to
+// yuv420p on the GPU, the only main format overlay_cuda accepts under a
+// yuva420p overlay.
+const nvencOverlayFormatFilter = "scale_cuda=format=yuv420p"
 
 // filterPathReplacer escapes special characters in file paths for ffmpeg filter syntax.
 var filterPathReplacer = strings.NewReplacer(

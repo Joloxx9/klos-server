@@ -759,6 +759,7 @@ func registerAll(reg *Registry) {
 	registerPlayback(reg)
 	registerPlaybackConnection(reg)
 	registerPlaybackDelivery(reg)
+	registerSubtitleFonts(reg)
 	registerPlaybackBandwidthProbe(reg)
 	registerProfiles(reg)
 	registerProfileSet(reg)

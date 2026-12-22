@@ -103,6 +103,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/signinlinks"
 	"github.com/Silo-Server/silo-server/internal/storagetransition"
 	"github.com/Silo-Server/silo-server/internal/streamtelemetry"
+	"github.com/Silo-Server/silo-server/internal/subtitlefont"
 	"github.com/Silo-Server/silo-server/internal/subtitles"
 	subtitleai "github.com/Silo-Server/silo-server/internal/subtitles/ai"
 	"github.com/Silo-Server/silo-server/internal/subtitles/opensubtitles"
@@ -3124,6 +3125,7 @@ func newChiRouter(deps Dependencies) chi.Router {
 		v2deps.Sessions = authHandler
 		v2deps.PluginLaunch = authHandler
 	}
+	v2deps.SubtitleFonts = subtitlefont.NewCJK(subtitlefont.DefaultCJKPath)
 	if oauthHandler != nil {
 		v2deps.OAuth = oauthHandler
 	}
@@ -3308,6 +3310,7 @@ func newChiRouter(deps Dependencies) chi.Router {
 		v2deps.NotificationDestinationCreate = inbox
 		v2deps.OrderedAndroidPush = inbox
 		v2deps.AndroidPushRetirement = deps.Notifications.PushDevices
+		v2deps.AndroidPushReset = deps.Notifications.PushDevices
 		v2deps.OrderedApplePush = handlers.NewOrderedApplePushV2(deps.Notifications.PushDevices, jwtService, sessionRepo, userRepo, viewerResolver, actingAdmin)
 		v2deps.ApplePushRetirement = deps.Notifications.PushDevices
 		v2deps.ApplePushReset = deps.Notifications.PushDevices
