@@ -32,6 +32,12 @@ server instance UUID that diagnostics also report. `protocol_versions` is
 `[3]`. `features` is the v3 server feature set plus `sequenced_progress_v1`,
 `fixed_media_file_v1`, `marker_segments_v1`, `trickplay_v1`,
 `bandwidth_probe_v1`, `connection_speed_v1` and `parallel_bandwidth_probe_v1`.
+The v3 features `explicit_codec_lists_v1` and `codec_managed_dynamic_range_v1`
+indicate support for authoritative per-delivery codec lists and codec-specific
+presentation claims on original files. With `h264_8bit_only_v1`, a web
+delivery can exclude High 10 copies while another plays them. The start and
+replan requests keep their existing shape. See [delivery capabilities](architecture/playback-protocol-v3.md#4-deliveries).
+
 With `connection_speed_v1` the
 response adds `bandwidth_probe_url`, the media-path probe below, on the origin
 the request arrived on, with `X-Forwarded-Proto` and `X-Forwarded-Host`
@@ -265,6 +271,10 @@ tries the item's other versions the viewer may play (library access and
 playback-quality ceiling) before answering `source_unreadable`.
 Season episode listings mark such files with `unreadable: true` (see
 [Catalog API](catalog-api.md#episode-files)).
+
+A start whose requested file can't be found because its storage may be offline
+tries the other versions in the same way, and answers `404` when none of them
+plays. Listings don't mark these files.
 
 The web player retries an interrupted START with the identical body, including
 when response headers arrived but reading the body failed. Its 60-second retry
