@@ -1171,6 +1171,9 @@
 ./internal/requests TestWithdrawIgnoresFailedTargetsDatabase
 ./internal/requests TestUpdateTargetStatusLeavesFinishedTargetDatabase
 ./internal/downloads TestConcurrentArtifactCreatesCannotBypassQuotaDB
+./internal/downloads TestDownloadStartsFinishOnASmallPoolDB
+./internal/downloads TestPreparedMonitorSyncFinishesOnAOneConnectionPoolDB
+./internal/downloads TestQuotaLockHoldersAndWaitersLeaveThePoolFreeDB
 ./internal/downloads TestParkedDownloadIsNotServedOrPreparedFromItsOldFileDB
 ./internal/downloads TestRegistrationRefusesAFileOfAnotherTitleDB
 ./internal/downloads TestDownloadClientAddressesDB
@@ -1245,6 +1248,13 @@
 
 # The nightly episode pass loads whole seasons a page at a time.
 ./internal/intromarkers TestEligibleCandidatePagesHoldWholeSeasonsPostgres
+
+# The nightly episode pass skips a season until something it read changes.
+./internal/intromarkers TestScheduledRunLoadsOnlyChangedSeasonsPostgres
+./internal/intromarkers TestScheduledRunKeepsSeasonRetriesPostgres
+./internal/intromarkers TestChapterOnlyRunLeavesComparisonsToOthersPostgres
+./internal/intromarkers TestRecordingSeasonChecksDoesNotWaitForADeletedSeasonPostgres
+./internal/intromarkers TestSeasonRecordMatchesTheFilesLoadedPostgres
 
 # A season scan repairs displaced intro chapters and duplicate online timings.
 ./internal/intromarkers TestReconcileRecapOffsetIntrosPostgres
@@ -2350,6 +2360,9 @@
 # node_pool_changed, and another API server's through its reconciliation.
 ./cmd/silo TestNodeWritesReachEveryCredentialRegistryDB
 
+# Conditions the shared work queue poller asks for every worker.
+./cmd/silo TestWorkQueueConditionsRunDB
+
 # Transcode node control plane: the core authenticates node calls against the
 # real credential registry (a disabled node keeps its access; a proxy row, a
 # keyless or deleted node is refused), and stores a node's shipped log entries
@@ -2552,6 +2565,12 @@
 ./internal/metadata TestRefreshSkipsWritesAfterAnOrderSaveDB
 ./internal/metadata TestRefreshReportsAFailedRenumberDB
 ./internal/metadata TestLocalizationPassLeavesUnmovedRowsDB
+# Writing a show's seasons and episodes leaves the pool usable: its transactions
+# run on the one connection they hold, waits for the episode order writes lock
+# hold none, and refreshes finish on a pool of one, two or three connections.
+./internal/metadata TestEpisodeOrderTransactionsNeedOneConnectionDB
+./internal/metadata TestEpisodeOrderLockWaitsHoldNoConnectionDB
+./internal/metadata TestSeriesRefreshesFinishOnASmallPoolDB
 # A save waits for a refresh's season and episode writes, and a series merge
 # gives each target episode at most one source episode. A parked (unlisted)
 # episode that kept an earlier order's file place gets no state from a split,
@@ -2684,6 +2703,14 @@
 ./internal/metadata TestExplicitRereadStartsFreshCopyDB
 ./internal/worker TestHeartbeatWritesBuildRevisionDB
 
+# Four frequent tasks run only when these checks find work, so each check is
+# true for every row its task takes. TestMatchQueuesSkipIgnoredItemsDB covers the
+# match queues.
+./internal/autoscan TestHasDueWebhookDeliveriesDB
+./internal/downloads TestHasQueuedWorkDB
+./internal/metadata TestImageCacheHasDrainWorkDB
+./internal/scanner TestHasUnmatchedMixedDB
+
 # Admin Problems view evidence: each stored route event that carries evidence
 # folds into its plan's row, in any arrival order and once per event, and a
 # failed fold leaves the raw row, the metrics and the Auto-planning sample alone.
@@ -2714,8 +2741,8 @@
 # paths before an edit deletes nothing for the removed path, so it cannot take
 # the files or snapshots the scan of the edit wrote under the new one, even when
 # the edit commits after the scan listed the files to delete. A full scan writes
-# the root and group snapshots it inferred above its library folder, a subtree
-# scan leaves the root and group snapshots above its scope alone, and one
+# the group snapshots it inferred above its library folder, a subtree scan
+# leaves the group snapshots above its scope alone, and one
 # Reconcile stamps all its rows with one time.
 ./internal/scanner TestSnapshotReconcileDB
 ./internal/scanner TestSnapshotReconcileWaitsForConcurrentPruneDB
@@ -2737,6 +2764,7 @@
 ./internal/scanner TestScanFileRepairsResolvedSampleDB
 ./internal/scanner TestScanFileCombinesFileCorrectionsDB
 ./internal/scanner TestScanFileKeepsSupportedProviderIDsDB
+./internal/scanner TestScanIgnoresTagsAFileWasCorrectedAwayFromDB
 ./internal/scanner TestScanFileRetriesInterruptedGroupChangeDB
 ./internal/scanner TestScanFileRetriesInterruptedRenameDB
 ./internal/scanner TestScanFileSeedsMissingCountsDB
@@ -2748,7 +2776,6 @@
 ./internal/scanner TestScanFileRepairsLinkedGroupSampleFolderDB
 ./internal/scanner TestScanFileKeepsSplitRootCountsUntilItStopsSplitDB
 ./internal/scanner TestCompleteRescanPrunesUnseenSnapshotsDB
-./internal/scanner TestFullScanWritesRootPromotedAboveLibraryFolderDB
 ./internal/scanner TestFullScanWritesPromotedGroupRowsDB
 ./internal/scanner TestSubtreeScanKeepsRootAboveItsScopeDB
 ./internal/scanner TestSnapshotUpsertStampsOneTimePerStatementDB

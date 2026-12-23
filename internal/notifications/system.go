@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/Silo-Server/silo-server/internal/database/workpoll"
 	"github.com/Silo-Server/silo-server/internal/discord"
 	evt "github.com/Silo-Server/silo-server/internal/events"
 	"github.com/Silo-Server/silo-server/internal/mail"
@@ -407,14 +408,14 @@ func (s *System) PayloadsForRows(ctx context.Context, rows []DeliveryRow) []Deli
 
 // Start launches the fanout worker, interest updater, and (when configured)
 // the webhook dispatch pool and retry worker under ctx.
-func (s *System) Start(ctx context.Context) {
+func (s *System) Start(ctx context.Context, queues *workpoll.Poller) {
 	if s == nil {
 		return
 	}
 	s.wg.Add(2)
 	go func() {
 		defer s.wg.Done()
-		s.Fanout.Run(ctx)
+		s.Fanout.Run(ctx, queues)
 	}()
 	go func() {
 		defer s.wg.Done()
@@ -428,10 +429,10 @@ func (s *System) Start(ctx context.Context) {
 		}()
 		go func() {
 			defer s.wg.Done()
-			s.webhookRetry.Run(ctx)
+			s.webhookRetry.Run(ctx, queues)
 		}()
 	}
-	s.startPluginDestinations(ctx)
+	s.startPluginDestinations(ctx, queues)
 	if s.serverChannelWorker != nil {
 		s.wg.Add(1)
 		go func() {
@@ -452,7 +453,7 @@ func (s *System) Start(ctx context.Context) {
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
-			s.emailVerificationDispatch.Run(ctx)
+			s.emailVerificationDispatch.Run(ctx, queues)
 		}()
 	}
 	if s.discordWorker != nil {
@@ -466,7 +467,7 @@ func (s *System) Start(ctx context.Context) {
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
-			s.webPushDispatcher.Run(ctx)
+			s.webPushDispatcher.Run(ctx, queues)
 		}()
 		// Provision the VAPID keypair eagerly so a broken settings store
 		// surfaces at startup instead of on the first subscribe, and the
@@ -483,7 +484,7 @@ func (s *System) Start(ctx context.Context) {
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
-			s.pushDispatcher.Run(ctx)
+			s.pushDispatcher.Run(ctx, queues)
 		}()
 	}
 }
