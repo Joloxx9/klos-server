@@ -631,16 +631,6 @@ func (s *Service) PollDeviceAuth(
 	return conn, nil
 }
 
-func (s *Service) ConnectAPIKey(
-	ctx context.Context,
-	userID int,
-	profileID string,
-	providerKey string,
-	apiKey string,
-) (Connection, error) {
-	return s.ConnectAPIKeyWithConfig(ctx, userID, profileID, providerKey, apiKey, nil)
-}
-
 func (s *Service) ConnectAPIKeyWithConfig(
 	ctx context.Context,
 	userID int,
