@@ -6,7 +6,7 @@ require (
 	filippo.io/age v1.4.0
 	github.com/DataDog/go-sqllexer v0.2.7
 	github.com/SherClockHolmes/webpush-go v1.4.0
-	github.com/Silo-Server/silo-plugin-sdk v0.40.0
+	github.com/Silo-Server/silo-plugin-sdk v0.44.0
 	github.com/abadojack/whatlanggo v1.0.1
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/andybalholm/brotli v1.3.0
@@ -181,7 +181,7 @@ require (
 	github.com/mitchellh/go-ps v1.0.0 // indirect
 	github.com/mmcdole/goxpp/v2 v2.0.0 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
-	github.com/oklog/run v1.1.0 // indirect
+	github.com/oklog/run v1.2.0 // indirect
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/prometheus/common v0.72.1 // indirect
@@ -244,4 +244,4 @@ replace github.com/quic-go/quic-go => github.com/darthShadow/quic-go v0.66.0-shu
 
 replace tailscale.com => github.com/darthShadow/tailscale v1.106.1-shunpike.1
 
-replace github.com/Silo-Server/silo-plugin-sdk => github.com/Joloxx9/silo-plugin-sdk v0.40.1-collections.1
+replace github.com/Silo-Server/silo-plugin-sdk => github.com/Joloxx9/silo-plugin-sdk v0.44.1-collections.1
