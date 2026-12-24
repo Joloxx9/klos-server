@@ -8,9 +8,10 @@ name: klos-check
 on:
   push:
     branches: [main]
-    paths: ["**/*.go", "go.mod", "go.sum", "migrations/**", "contracts/**", ".github/workflows/klos-check.yml"]
+    paths: ["**/*.go", "web/src/**", "go.mod", "go.sum", "migrations/**", "contracts/**", ".github/workflows/klos-check.yml"]
   pull_request:
   workflow_dispatch:
+
 
 permissions:
   contents: read
@@ -20,6 +21,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install
+        working-directory: web
+        run: npm ci --ignore-scripts
+      - name: Typecheck
+        working-directory: web
+        run: npx tsc -p tsconfig.app.json --noEmit
+      - name: Lint Kłos files
+        working-directory: web
+        run: npx eslint src/klos
+
   go:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -35,7 +56,10 @@ jobs:
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libvips-dev
       - name: Build
-        run: go build ./...
+        run: |
+          # The server embeds the built web app; a placeholder stands in.
+          mkdir -p web/dist && touch web/dist/index.html
+          go build ./...
       - name: Vet changed Kłos packages
         run: go vet ./internal/photos/... ./internal/librarykind/... ./internal/apiv2/... ./internal/scanner/... ./internal/libraryingest/... ./cmd/silo/...
       - name: Test Kłos packages

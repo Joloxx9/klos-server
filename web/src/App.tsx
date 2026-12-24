@@ -100,7 +100,8 @@ import { ITEM_CONTENT_IMPORTS, importItemDetail } from "@/pages/itemDetailRoute"
 
 // Hot routes keep their import factory in a named binding so the idle warm-up
 // below can pull the chunks before the user navigates. See HOT_ROUTE_CHUNKS.
-const importLibraryPage = () => import("@/pages/LibraryPage");
+// Kłos: photo libraries open their own page (src/klos/LibraryRoute.tsx).
+const importLibraryPage = () => import("@/klos/LibraryRoute");
 const importPersonDetail = () => import("@/pages/PersonDetail");
 const importCollections = () => import("@/pages/Collections");
 const importRecommendations = () => import("@/pages/Recommendations");

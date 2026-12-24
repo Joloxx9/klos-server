@@ -12,7 +12,7 @@ import {
   type AppNavLink,
 } from "@/components/AppSidebar.logic";
 import { SiloBrand } from "@/components/SiloBrand";
-import { findLibraryType } from "@/components/admin/libraries/libraryTypes";
+import { findLibraryKind } from "@/components/admin/libraries/libraryTypes";
 import { useAuth } from "@/hooks/useAuth";
 import { useIntentPrefetch } from "@/hooks/useIntentPrefetch";
 import { speculationAllowed } from "@/lib/intentPrefetch";
@@ -93,7 +93,7 @@ import { getInitial } from "@/lib/text";
 // Same icons the admin library-type picker shows; Library only for a type the
 // picker does not know.
 function getLibraryIcon(type: string) {
-  const Icon = findLibraryType(type)?.icon ?? Library;
+  const Icon = findLibraryKind(type, undefined)?.icon ?? Library;
   return <Icon className="h-[18px] w-[18px]" />;
 }
 

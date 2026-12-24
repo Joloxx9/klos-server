@@ -37,6 +37,7 @@ import {
   BOX_SET_MIN_MOVIE_OPTIONS,
   LIBRARY_TYPES,
   OTHER_VIDEOS_LIBRARY_TYPE,
+  PHOTOS_LIBRARY_TYPE,
   libraryKind,
 } from "./libraryTypes";
 import {
@@ -124,31 +125,33 @@ export function GeneralFields({
           role="radiogroup"
           aria-label={t("web.admin.common.libraryEditor.general.typeGroup")}
         >
-          {[...LIBRARY_TYPES, OTHER_VIDEOS_LIBRARY_TYPE].map(({ value, label, icon: Icon }) => {
-            const selected = libraryKind(form.type, form.plainVideos) === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => form.handleTypeChange(value)}
-                className={cn(
-                  "flex min-w-0 flex-col items-center gap-1.5 rounded-xl border px-2 py-3 transition-colors duration-150",
-                  selected
-                    ? "border-primary/50 bg-primary/10 text-foreground"
-                    : "border-border bg-surface text-muted-foreground hover:bg-surface-hover hover:text-foreground",
-                )}
-              >
-                <Icon
-                  className={cn("size-5", selected ? "text-primary" : "text-muted-foreground")}
-                />
-                <span className="text-center text-xs font-medium break-words sm:text-[0.6875rem]">
-                  {label}
-                </span>
-              </button>
-            );
-          })}
+          {[...LIBRARY_TYPES, OTHER_VIDEOS_LIBRARY_TYPE, PHOTOS_LIBRARY_TYPE].map(
+            ({ value, label, icon: Icon }) => {
+              const selected = libraryKind(form.type, form.plainVideos) === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => form.handleTypeChange(value)}
+                  className={cn(
+                    "flex min-w-0 flex-col items-center gap-1.5 rounded-xl border px-2 py-3 transition-colors duration-150",
+                    selected
+                      ? "border-primary/50 bg-primary/10 text-foreground"
+                      : "border-border bg-surface text-muted-foreground hover:bg-surface-hover hover:text-foreground",
+                  )}
+                >
+                  <Icon
+                    className={cn("size-5", selected ? "text-primary" : "text-muted-foreground")}
+                  />
+                  <span className="text-center text-xs font-medium break-words sm:text-[0.6875rem]">
+                    {label}
+                  </span>
+                </button>
+              );
+            },
+          )}
         </div>
         {form.library && form.type !== form.library.type ? (
           <p className="text-warning text-xs">

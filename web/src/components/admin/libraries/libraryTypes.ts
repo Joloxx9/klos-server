@@ -4,6 +4,7 @@ import {
   BookOpen,
   Clapperboard,
   Film,
+  Images,
   Layers,
   Podcast,
   Tv,
@@ -24,6 +25,25 @@ export const OTHER_VIDEOS_LIBRARY_TYPE = {
     return appIntl().locale.toLowerCase().startsWith("pl") ? "Inne wideo" : "Other videos";
   },
 };
+
+/**
+ * Kłos: the photo library kind ("photos"), photos and videos browsed as a
+ * timeline and albums (internal/photos). Silo clients do not know the type.
+ */
+export const PHOTOS_TYPE = "photos";
+export const PHOTOS_LIBRARY_TYPE = {
+  value: PHOTOS_TYPE,
+  icon: Images,
+  get label() {
+    return appIntl().locale.toLowerCase().startsWith("pl") ? "Zdjęcia" : "Photos";
+  },
+};
+
+/** Whether a stored library type is a Kłos photo library. */
+export function isPhotosLibraryType(type: string | undefined | null): boolean {
+  const kind = (type ?? "").trim().toLowerCase();
+  return kind === "photos" || kind === "photo";
+}
 
 /** The kind a library shows as: Other videos for a plain-videos movies library. */
 export function libraryKind(type: string, plainVideos: boolean | undefined): string {
@@ -125,6 +145,8 @@ export function librarySettingSupport(type: string) {
     "manga",
     "podcast",
     "podcasts",
+    "photo",
+    "photos",
   ].includes(kind);
   return {
     trailers: video,
@@ -150,6 +172,7 @@ export function libraryTypeLabel(type: string, plainVideos?: boolean): string {
 
 /** findLibraryType, but a plain-videos movies library is the Other videos kind. */
 export function findLibraryKind(type: string, plainVideos: boolean | undefined) {
+  if (isPhotosLibraryType(type)) return PHOTOS_LIBRARY_TYPE;
   return libraryKind(type, plainVideos) === OTHER_VIDEOS_TYPE
     ? OTHER_VIDEOS_LIBRARY_TYPE
     : findLibraryType(type);
