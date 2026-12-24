@@ -1,20 +1,8 @@
-# Personal image build for this fork's `main` branch (upstream Silo plus the
-# fork's own fixes; upstream is merged into it by hand). Upstream's publisher
-# (.github/workflows/docker.yml -> trusted-linux-build.yml) is gated on
-# github.repository == 'Silo-Server/silo-server', so it never runs here.
-# This builds the single architecture Unraid needs and pushes it to the
-# fork's own GHCR namespace.
-#
-# The Dockerfile's `frontend_dist` stage falls back to its in-container
-# `frontend` stage when no named build context is supplied, so this build is
-# self-contained and needs no prebuilt bundle from CI.
-#
-# The image is published as ghcr.io/joloxx9/silo-server, tagging `latest` for day-to-day
-# Unraid use. That package must be linked to this
-# repository with the Write role (package settings -> Manage Actions access),
-# or recreated by this repo; while it sits unlinked, GITHUB_TOKEN is denied
-# write_package against it.
-name: Fork image
+# Kłos server image: this repository's `main` (upstream Silo, the owner's
+# Silo fork patches and the Kłos features), rebranded by fork/apply-brand.sh at
+# build time and published as ghcr.io/<owner>/klos-server. Upstream workflows
+# stay disabled here (klos-sync disables everything not named klos-*).
+name: klos-image
 
 on:
   push:
@@ -22,12 +10,12 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: fork-image-${{ github.ref_name }}
+  group: klos-image-${{ github.ref_name }}
   cancel-in-progress: true
 
 env:
   REGISTRY: ghcr.io
-  PACKAGE: silo-server
+  PACKAGE: klos-server
   GOPROXY: https://proxy.golang.org,direct
   GOPRIVATE: github.com/Silo-Server/*
   GONOSUMDB: github.com/Silo-Server/*
@@ -45,6 +33,9 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           persist-credentials: false
+
+      - name: Apply the Kłos brand
+        run: fork/apply-brand.sh
 
       # The runtime stage pulls jellyfin-ffmpeg, libvips and the Intel compute
       # runtime, so the hosted runner's default free space is tight.
@@ -88,11 +79,11 @@ jobs:
           labels: |
             org.opencontainers.image.created=${{ env.BUILD_DATE }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=silo
-            org.opencontainers.image.title=Silo
+            org.opencontainers.image.version=klos
+            org.opencontainers.image.title=Kłos
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-          cache-from: type=gha,scope=fork-image-amd64
-          cache-to: type=gha,scope=fork-image-amd64,mode=max
+          cache-from: type=gha,scope=klos-image-amd64
+          cache-to: type=gha,scope=klos-image-amd64,mode=max
 
       - name: Report the image
         run: |
