@@ -2,6 +2,7 @@ package metadata
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	grpcmetadata "google.golang.org/grpc/metadata"

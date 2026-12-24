@@ -6,6 +6,9 @@ import (
 	"testing"
 )
 
+// routeAdmin is an administrator viewer for the routing tests.
+var routeAdmin = Viewer{UserID: 1, IsAdmin: true}
+
 func TestRouteAdministrationRequiresAdmin(t *testing.T) {
 	svc := newTestService(newFakeStore())
 	member := Viewer{UserID: 2}
