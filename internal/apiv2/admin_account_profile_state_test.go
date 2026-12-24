@@ -8,6 +8,9 @@ import (
 	"github.com/Silo-Server/silo-server/internal/userstore"
 )
 
+// adminProfilesBase is the admin profiles path of fixture account 7.
+const adminProfilesBase = adminHouseholdBase + "/profiles"
+
 func adminProfileStateHandler(progress *fakeProgress, lists *fakePersonalLists) http.Handler {
 	deps := requestDeps(fixtureRequests())
 	deps.AdminAccounts = fixtureAdminAccounts()

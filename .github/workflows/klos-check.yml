@@ -65,6 +65,9 @@ jobs:
           go build ./...
       - name: Vet changed Kłos packages
         run: go vet ./internal/photos/... ./internal/librarykind/...
+      - name: Compile every test package
+        # Catches tests that a fork patch or an upstream merge left broken.
+        run: go test -count=1 -run '^$' ./...
       - name: Test Kłos packages
         run: go test ./internal/photos/... ./internal/librarykind/... ./internal/backup/... -run . -count=1
       - name: Regenerate the API v2 document
