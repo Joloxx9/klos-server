@@ -24,7 +24,7 @@ import {
   MetadataFields,
   RealtimeMonitoringFields,
 } from "./LibraryFormSections";
-import { libraryTypeMeta } from "./libraryTypes";
+import { LIBRARY_TYPES, findLibraryKind } from "./libraryTypes";
 import { LibraryPosterSection } from "./LibraryPosterSection";
 import { useLibraryForm } from "./useLibraryForm";
 import type { LibraryFormErrors } from "./useLibraryForm";
@@ -156,7 +156,7 @@ function LibraryEditorBody({
       ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
   }, [activeSection]);
 
-  const typeMeta = libraryTypeMeta(form.type);
+  const typeMeta = findLibraryKind(form.type, form.plainVideos) ?? LIBRARY_TYPES[0];
   const folderCount = form.paths.filter((p) => p.trim()).length;
   const errorSections = new Set<SectionId>();
   if (form.errors.name) errorSections.add("general");

@@ -51347,6 +51347,13 @@
             "minItems": 1,
             "type": "array"
           },
+          "plain_videos": {
+            "description": "Create an Other videos library: every file is its own unmatched item titled from its file name, no metadata provider is asked about it, and it is kept out of recommendations; omitted means false",
+            "examples": [
+              false
+            ],
+            "type": "boolean"
+          },
           "providers": {
             "$ref": "#/components/schemas/LibraryProvidersSet",
             "description": "Initial metadata provider chains, saved before scanning. Omit to use the defaults for this library type."

@@ -1,6 +1,34 @@
-import { BookHeadphones, BookMarked, BookOpen, Film, Layers, Podcast, Tv } from "lucide-react";
+import {
+  BookHeadphones,
+  BookMarked,
+  BookOpen,
+  Clapperboard,
+  Film,
+  Layers,
+  Podcast,
+  Tv,
+} from "lucide-react";
 
-import { t } from "@/i18n";
+import { appIntl, t } from "@/i18n";
+
+/**
+ * Kłos: the Other videos kind. Not a stored library type: a movies library
+ * with plain_videos on, so Silo clients keep reading it as movies. Its name is
+ * not in the shared translation catalog; Polish follows the app language.
+ */
+export const OTHER_VIDEOS_TYPE = "other_videos";
+export const OTHER_VIDEOS_LIBRARY_TYPE = {
+  value: OTHER_VIDEOS_TYPE,
+  icon: Clapperboard,
+  get label() {
+    return appIntl().locale.toLowerCase().startsWith("pl") ? "Inne wideo" : "Other videos";
+  },
+};
+
+/** The kind a library shows as: Other videos for a plain-videos movies library. */
+export function libraryKind(type: string, plainVideos: boolean | undefined): string {
+  return plainVideos && type.trim().toLowerCase() === "movies" ? OTHER_VIDEOS_TYPE : type;
+}
 
 // Each type's name is read when shown, in the interface language. The names are not admin
 // text: Settings > Libraries shows them to every profile.
@@ -116,6 +144,13 @@ export function librarySettingSupport(type: string) {
 }
 
 /** A stored library type's name in the interface language; an unknown type shows as stored. */
-export function libraryTypeLabel(type: string): string {
-  return findLibraryType(type)?.label ?? type;
+export function libraryTypeLabel(type: string, plainVideos?: boolean): string {
+  return findLibraryKind(type, plainVideos)?.label ?? type;
+}
+
+/** findLibraryType, but a plain-videos movies library is the Other videos kind. */
+export function findLibraryKind(type: string, plainVideos: boolean | undefined) {
+  return libraryKind(type, plainVideos) === OTHER_VIDEOS_TYPE
+    ? OTHER_VIDEOS_LIBRARY_TYPE
+    : findLibraryType(type);
 }

@@ -21,7 +21,7 @@ import {
   LibraryEditorDialog,
   type LibraryEditorSection,
 } from "@/components/admin/libraries/LibraryEditorDialog";
-import { findLibraryType, libraryTypeLabel } from "@/components/admin/libraries/libraryTypes";
+import { findLibraryKind, libraryTypeLabel } from "@/components/admin/libraries/libraryTypes";
 import { LibraryRefreshDialog } from "@/components/admin/libraries/LibraryRefreshDialog";
 import { LibraryCardList } from "@/components/admin/libraries/LibraryCardList";
 import {
@@ -594,7 +594,7 @@ function LibraryTable({
             <TableBody>
               {rows.map((row) => {
                 const { library: lib, scan } = row;
-                const TypeIcon = findLibraryType(lib.type)?.icon ?? FolderOpen;
+                const TypeIcon = findLibraryKind(lib.type, lib.plain_videos)?.icon ?? FolderOpen;
                 const singlePath = lib.paths.length === 1 ? lib.paths[0] : undefined;
                 const progressPct =
                   row.runningScanCount > 0 ? libraryScanProgressPercent(row.activeScans) : null;
@@ -615,7 +615,7 @@ function LibraryTable({
                               {lib.name}
                             </div>
                             <div className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
-                              <span className="shrink-0">{libraryTypeLabel(lib.type)}</span>
+                              <span className="shrink-0">{libraryTypeLabel(lib.type, lib.plain_videos)}</span>
                               <span aria-hidden="true">{SEPARATOR}</span>
                               <button
                                 type="button"
@@ -718,7 +718,7 @@ function LibraryTable({
                   <div className="flex items-center gap-3">
                     <span>{activeLibrary.name}</span>
                     <span className="text-muted-foreground text-xs">
-                      {libraryTypeLabel(activeLibrary.type)}
+                      {libraryTypeLabel(activeLibrary.type, activeLibrary.plain_videos)}
                     </span>
                   </div>
                 </TableCell>

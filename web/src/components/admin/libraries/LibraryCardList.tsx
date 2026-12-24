@@ -8,7 +8,7 @@ import {
   LibraryScanWarning,
   LibraryStatusBadges,
 } from "@/components/admin/libraries/LibraryRowParts";
-import { findLibraryType, libraryTypeLabel } from "@/components/admin/libraries/libraryTypes";
+import { findLibraryKind, libraryTypeLabel } from "@/components/admin/libraries/libraryTypes";
 import type { LibraryRow } from "@/components/admin/libraries/useLibraryRows";
 import { PathList } from "@/components/PathList";
 import { Badge } from "@/components/ui/badge";
@@ -86,7 +86,7 @@ function LibraryCard({
 }) {
   const t = useT();
   const { library, scan } = row;
-  const TypeIcon = findLibraryType(library.type)?.icon ?? FolderOpen;
+  const TypeIcon = findLibraryKind(library.type, library.plain_videos)?.icon ?? FolderOpen;
 
   return (
     <article className="surface-panel space-y-3 rounded-2xl border-0 p-4">
@@ -97,7 +97,7 @@ function LibraryCard({
         <div className="min-w-0 flex-1 space-y-0.5">
           <h2 className="line-clamp-2 font-medium break-words">{library.name}</h2>
           <div className="text-muted-foreground flex flex-wrap items-center gap-x-1.5 text-xs">
-            <span>{libraryTypeLabel(library.type)}</span>
+            <span>{libraryTypeLabel(library.type, library.plain_videos)}</span>
             <span aria-hidden="true">{SEPARATOR}</span>
             <button
               type="button"

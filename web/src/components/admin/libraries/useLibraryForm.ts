@@ -11,7 +11,11 @@ import {
 import { t as translate, useT, type MessageKey } from "@/i18n";
 import { PROVIDER_TRAILER_KINDS } from "@/lib/extraKinds";
 
-import { DEFAULT_BOX_SET_MIN_MOVIES, librarySettingSupport } from "./libraryTypes";
+import {
+  DEFAULT_BOX_SET_MIN_MOVIES,
+  OTHER_VIDEOS_TYPE,
+  librarySettingSupport,
+} from "./libraryTypes";
 
 export type LevelChainItem = {
   plugin_installation_id: number;
@@ -292,6 +296,10 @@ export function useLibraryForm({
   }
 
   function handleTypeChange(newType: string) {
+    // "other_videos" is the Kłos Other videos kind: stored as movies with
+    // plain_videos on, so every Silo client still reads a movies library.
+    setPlainVideos(newType === OTHER_VIDEOS_TYPE);
+    if (newType === OTHER_VIDEOS_TYPE) newType = "movies";
     setType(newType);
     if (!library) {
       // Drop any local chain edits: the new type's defaults come from the
@@ -367,8 +375,11 @@ export function useLibraryForm({
     if (library && artworkLanguage !== savedArtworkLanguage) {
       body.artwork_language = artworkLanguage;
     }
-    if (library && plainVideos !== savedPlainVideos) {
-      body.plain_videos = plainVideos;
+    // An Other videos library is a movies library with plain_videos on: sent
+    // on create when chosen, on an update when it changes.
+    const sendPlainVideos = type === "movies" && plainVideos;
+    if (library ? sendPlainVideos !== savedPlainVideos : sendPlainVideos) {
+      body.plain_videos = sendPlainVideos;
     }
     // Sent only when it changes: servers without seek previews reject the
     // member, and a web build can reach one during a rolling upgrade.

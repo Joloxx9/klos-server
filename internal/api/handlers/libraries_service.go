@@ -123,6 +123,13 @@ func (h *LibraryHandler) CreateLibrary(ctx context.Context, req LibraryCreateReq
 		BoxSetMinMovies:          req.BoxSetMinMovies,
 		BoxSetsInSearch:          req.BoxSetsInSearch,
 	}, func(tx pgx.Tx, id int) error {
+		// An Other videos library is plain from the start, so its first scan
+		// never hands a file to the matcher.
+		if req.PlainVideos != nil && *req.PlainVideos {
+			if _, err := tx.Exec(ctx, `UPDATE media_folders SET plain_videos = true WHERE id = $1`, id); err != nil {
+				return err
+			}
+		}
 		if len(entries) == 0 {
 			return nil
 		}
@@ -134,6 +141,9 @@ func (h *LibraryHandler) CreateLibrary(ctx context.Context, req LibraryCreateReq
 		}
 		slog.ErrorContext(ctx, "creating library", "component", "api", "error", err)
 		return LibraryView{}, apiError(http.StatusInternalServerError, "internal_error", "Failed to create library")
+	}
+	if req.PlainVideos != nil && *req.PlainVideos {
+		folder.PlainVideos = true
 	}
 	h.afterLibraryCreated(ctx, folder)
 	return h.toLibraryResponseWithPoster(ctx, folder), nil
@@ -1095,7 +1105,9 @@ func (h *LibraryHandler) ListUnmatchedItems(ctx context.Context, search string, 
 	}
 
 	// An item in no library has no file left to match.
-	guards := ` AND ` + catalog.MangaChapterExclusionWhere("mi") + ` AND ` + catalog.InSomeLibraryWhere("mi.content_id")
+	guards := ` AND ` + catalog.MangaChapterExclusionWhere("mi") + ` AND ` + catalog.InSomeLibraryWhere("mi.content_id") +
+		// Other videos are never matched, so they never need a match.
+		` AND ` + catalog.NotOtherVideoItemWhere("mi.content_id")
 	if ignored {
 		guards += ` AND mi.match_ignored_at IS NOT NULL`
 	} else {

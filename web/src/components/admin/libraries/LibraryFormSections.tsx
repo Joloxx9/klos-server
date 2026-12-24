@@ -33,7 +33,12 @@ import { asProvider, otherProvider, providerLabel, PROVIDERS } from "@/lib/serie
 import { extraKindGroupLabel, PROVIDER_TRAILER_KINDS } from "@/lib/extraKinds";
 import { languageOptions } from "@/player/utils/languageNames";
 
-import { BOX_SET_MIN_MOVIE_OPTIONS, LIBRARY_TYPES } from "./libraryTypes";
+import {
+  BOX_SET_MIN_MOVIE_OPTIONS,
+  LIBRARY_TYPES,
+  OTHER_VIDEOS_LIBRARY_TYPE,
+  libraryKind,
+} from "./libraryTypes";
 import {
   REALTIME_MONITORING_SETTINGS_PATH,
   realtimeMonitoringNeedsAttention,
@@ -115,12 +120,12 @@ export function GeneralFields({
       <div className="space-y-1.5">
         <Label>{t("web.admin.common.libraryEditor.general.type")}</Label>
         <div
-          className="grid grid-cols-2 gap-2 sm:grid-cols-5"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
           role="radiogroup"
           aria-label={t("web.admin.common.libraryEditor.general.typeGroup")}
         >
-          {LIBRARY_TYPES.map(({ value, label, icon: Icon }) => {
-            const selected = form.type === value;
+          {[...LIBRARY_TYPES, OTHER_VIDEOS_LIBRARY_TYPE].map(({ value, label, icon: Icon }) => {
+            const selected = libraryKind(form.type, form.plainVideos) === value;
             return (
               <button
                 key={value}
@@ -482,32 +487,6 @@ function BoxSetFields({ form }: { form: LibraryFormController }) {
   );
 }
 
-// Fork-only setting, so its text is not in the shared translation catalog:
-// Polish follows the app language, other languages show English.
-function PlainVideosField({ form }: { form: LibraryFormController }) {
-  const pl = useAppLanguage().toLowerCase().startsWith("pl");
-  return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="min-w-0 space-y-0.5">
-        <Label htmlFor="plain-videos">
-          {pl ? "Zwykłe wideo (bez dopasowania)" : "Plain videos (no matching)"}
-        </Label>
-        <p className="text-muted-foreground text-xs">
-          {pl
-            ? "Każdy plik to osobna pozycja z tytułem z nazwy pliku. Silo nie szuka ich w TMDB ani TVDB. Zmiana działa od następnego skanu."
-            : "Every file is its own item titled from its file name. Silo does not look them up in TMDB or TVDB. Takes effect on the next scan."}
-        </p>
-      </div>
-      <Switch
-        id="plain-videos"
-        className={SWITCH_TOUCH_TARGET}
-        checked={form.plainVideos}
-        onCheckedChange={form.setPlainVideos}
-      />
-    </div>
-  );
-}
-
 function ArtworkLanguageField({ form }: { form: LibraryFormController }) {
   return (
     <div className="space-y-1.5">
@@ -628,7 +607,6 @@ export function MetadataFields({ form }: { form: LibraryFormController }) {
           {t("web.admin.common.libraryEditor.metadata.languageHelp")}
         </p>
       </div>
-      {form.library && <PlainVideosField form={form} />}
       {form.library && <ArtworkLanguageField form={form} />}
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 space-y-0.5">

@@ -252,6 +252,9 @@ type createLibraryRequest struct {
 	BoxSetsEnabled  bool  `json:"-"`
 	BoxSetMinMovies int   `json:"-"`
 	BoxSetsInSearch *bool `json:"-"`
+	// PlainVideos (v2 createLibrary only) makes the new library an Other
+	// videos library from its first scan on.
+	PlainVideos *bool `json:"-"`
 }
 
 // updateLibraryRequest represents the JSON body for PUT /libraries/{id}.

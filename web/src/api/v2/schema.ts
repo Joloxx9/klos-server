@@ -38138,6 +38138,11 @@ export interface components {
        *     ]
        */
       paths: string[];
+      /**
+       * @description Create an Other videos library: every file is its own unmatched item titled from its file name, no metadata provider is asked about it, and it is kept out of recommendations; omitted means false
+       * @example false
+       */
+      plain_videos?: boolean;
       /** @description Initial metadata provider chains, saved before scanning. Omit to use the defaults for this library type. */
       providers?: components["schemas"]["LibraryProvidersSet"];
       /**

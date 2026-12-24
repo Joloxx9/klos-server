@@ -3488,7 +3488,7 @@ export interface CreateLibraryRequest {
   metadata_language?: string;
   /** Update only, and sent only when it changes; createLibrary does not take it. */
   artwork_language?: string;
-  /** Update only, and sent only when it changes; createLibrary does not take it. */
+  /** On create only when true (an Other videos library); on update only when it changes. */
   plain_videos?: boolean;
   auto_translate_metadata?: boolean;
   chapter_thumbnails_enabled?: boolean;

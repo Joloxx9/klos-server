@@ -70,6 +70,7 @@ type LibraryCreate struct {
 	BoxSetsInSearch          *bool    `json:"box_sets_in_search,omitempty" doc:"List matching box sets in search; omitted means true" example:"true"`
 	TrailerKinds             []string `json:"trailer_kinds,omitempty" doc:"Remote video kinds to fetch; omitted applies the default (every provider kind), empty disables them" example:"[\"trailer\"]"`
 	RealtimeMonitoring       *bool    `json:"realtime_monitoring,omitempty" doc:"Scan automatically when files in the library's folders change; omitted means true. Takes effect only while the server-wide scanner.realtime_monitoring setting is on." example:"true"`
+	PlainVideos              *bool    `json:"plain_videos,omitempty" doc:"Create an Other videos library: every file is its own unmatched item titled from its file name, no metadata provider is asked about it, and it is kept out of recommendations; omitted means false" example:"false"`
 }
 
 // LibraryUpdate is the updateLibrary body; omitted members are unchanged
@@ -1134,6 +1135,7 @@ func (reg *Registry) createLibrary(ctx context.Context, in *LibraryCreateInput) 
 		BoxSetsEnabled:           in.Body.BoxSetsEnabled,
 		BoxSetMinMovies:          in.Body.BoxSetMinMovies,
 		BoxSetsInSearch:          in.Body.BoxSetsInSearch,
+		PlainVideos:              in.Body.PlainVideos,
 	})
 	if err != nil {
 		return nil, libraryProblem(err)

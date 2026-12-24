@@ -100,6 +100,7 @@ export function libraryCreateToV2(body: CreateLibraryRequest): V2Body<"POST /api
     ...(body.realtime_monitoring === undefined
       ? {}
       : { realtime_monitoring: body.realtime_monitoring }),
+    ...(body.plain_videos ? { plain_videos: true } : {}),
   };
 }
 

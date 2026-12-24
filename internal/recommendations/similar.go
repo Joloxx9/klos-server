@@ -37,6 +37,10 @@ func (e *Engine) SimilarItemsWithReasons(ctx context.Context, userID int, profil
 // rankSimilar ranks the items similar to itemID and returns them with the
 // source metadata the connection reasons compare against.
 func (e *Engine) rankSimilar(ctx context.Context, userID int, profileID, itemID string, limit int, filter catalog.AccessFilter) ([]ScoredItem, *ItemMetadata, error) {
+	// A private video of an Other videos library has nothing like it.
+	if e.repo.isOtherVideoItem(ctx, itemID) {
+		return nil, nil, nil
+	}
 	marks, err := e.signalReader().NotInterestedMarks(ctx, userID, profileID)
 	if err != nil {
 		return nil, nil, fmt.Errorf("get not interested marks: %w", err)
