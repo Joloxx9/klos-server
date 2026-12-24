@@ -51,13 +51,12 @@ edit internal/invitations/email.go 's/(product = )"Silo"/$1"$ENV{APP_NAME}"/'
 
 # Plugins: the built-in catalogs are the Kłos copies, and first-party plugin
 # IDs (still silo.*) install only from the Kłos copy of their repository,
-# signed by the Kłos release workflow.
+# built by Silo's shared release workflow (the signer stays Silo's).
 edit internal/plugins/catalog_channels.go 's{https://raw\.githubusercontent\.com/Silo-Server/silo-plugins/main/manifest\.json}{https://raw.githubusercontent.com/$ENV{KLOS_OWNER}/klos-plugins/main/manifest.json}'
 edit internal/plugins/catalog_channels.go 's{https://raw\.githubusercontent\.com/Silo-Community/silo-plugins/main/manifest\.json}{https://raw.githubusercontent.com/$ENV{KLOS_OWNER}/klos-community/main/manifest.json}'
 edit internal/plugins/catalog_channels.go 's/(DefaultRepositoryName = )"Silo maintained"/$1"$ENV{APP_NAME} maintained"/'
 edit internal/plugins/catalog_channels.go 's/(ApprovedCommunityRepositoryName = )"Approved community"/$1"$ENV{APP_NAME} community"/'
 edit internal/plugins/catalog_channels.go 's{"https://github\.com/Silo-Server/silo-plugin-([a-z0-9-]+)"}{"https://github.com/$ENV{KLOS_OWNER}/klos-plugin-$1"}g'
-edit internal/plugins/pluginsig/verify.go 's{(OfficialSignerIdentity = )"https://github\.com/Silo-Server/\.github/\.github/workflows/plugin-release\.yml\@refs/heads/main"}{$1"https://github.com/$ENV{KLOS_OWNER}/klos-workflows/.github/workflows/plugin-release.yml\@refs/heads/main"}'
 
 # Push: only once the Kłos relay runs. The server then accepts Apple devices
 # of the Kłos apps' topic as well as Silo's.
