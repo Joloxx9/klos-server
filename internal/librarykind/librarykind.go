@@ -23,6 +23,9 @@ type Kinds struct {
 	Ebook     bool
 	Podcast   bool
 	Manga     bool
+	// Photos is a Kłos photo library: its photos and videos are scanned by
+	// internal/photos into photo_assets and never enter the catalog.
+	Photos bool
 }
 
 // Of resolves every predicate for one library type in a single call.
@@ -35,6 +38,7 @@ func Of(libraryType string) Kinds {
 		Ebook:     IsEbook(libraryType),
 		Podcast:   IsPodcast(libraryType),
 		Manga:     IsManga(libraryType),
+		Photos:    IsPhotos(libraryType),
 	}
 }
 
@@ -100,4 +104,14 @@ func IsPodcast(libraryType string) bool {
 // IsManga reports whether the library type is a manga library.
 func IsManga(libraryType string) bool {
 	return normalize(libraryType) == "manga"
+}
+
+// IsPhotos reports whether the library type is a Kłos photo library.
+func IsPhotos(libraryType string) bool {
+	switch normalize(libraryType) {
+	case "photo", "photos":
+		return true
+	default:
+		return false
+	}
 }

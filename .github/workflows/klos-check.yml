@@ -1,0 +1,58 @@
+name: klos-check
+
+# Fast compile and contract check of the Kłos server, ahead of the image
+# build: builds and vets every package, runs the photo package's tests, and
+# regenerates the API v2 document so a drift from the committed one shows up
+# as an artifact to commit.
+
+on:
+  push:
+    branches: [main]
+    paths: ["**/*.go", "go.mod", "go.sum", "migrations/**", "contracts/**", ".github/workflows/klos-check.yml"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: klos-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Install libvips
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libvips-dev
+      - name: Build
+        run: go build ./...
+      - name: Vet changed Kłos packages
+        run: go vet ./internal/photos/... ./internal/librarykind/... ./internal/apiv2/... ./internal/scanner/... ./internal/libraryingest/... ./cmd/silo/...
+      - name: Test Kłos packages
+        run: go test ./internal/photos/... ./internal/librarykind/... ./internal/backup/... -run . -count=1
+      - name: Regenerate the API v2 document
+        run: |
+          go run ./cmd/apiv2-openapi -out contracts/api/v2/openapi.json
+          if git diff --quiet -- contracts/; then
+            echo "contracts unchanged"
+          else
+            git diff --stat -- contracts/
+            echo "::warning::contracts/api/v2/openapi.json drifted; see the openapi artifact"
+          fi
+      - name: Upload the regenerated document
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi
+          path: contracts/api/v2/openapi.json
+          if-no-files-found: ignore

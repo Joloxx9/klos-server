@@ -772,6 +772,7 @@ func registerAll(reg *Registry) {
 	registerDownloadSubscriptionSync(reg)
 	registerDownloadCreation(reg)
 	registerEbookFiles(reg)
+	registerKlosPhotos(reg)
 	registerEbookConfig(reg)
 	registerEbookProgress(reg)
 	registerProgress(reg)

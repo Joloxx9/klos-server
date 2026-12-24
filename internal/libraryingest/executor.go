@@ -385,6 +385,10 @@ func (e *Executor) ingest(ctx context.Context, folder *models.MediaFolder, mode 
 		return nil, err
 	}
 	matchScopes = scanMatchScopes
+	if librarykind.IsPhotos(folder.Type) {
+		// The photo scanner wrote photo_assets; there is nothing to match.
+		matchScopes = nil
+	}
 	settleTV := !plainVideos && shouldWaitForTVQueueSettle(folder, scanResult, ingestsUnlinked(ctx))
 	flusher, canFlush := e.matcher.(tvQuietWindowFlusher)
 	flushTV := settleTV && mode != scopeModeFile && canFlush && e.tvDrainSettleWindow <= 0
@@ -599,6 +603,10 @@ func scopeMatchPaths(folder *models.MediaFolder, mode scopeMode, scopePath strin
 	// drain handles these libraries correctly.
 	switch strings.ToLower(strings.TrimSpace(folder.Type)) {
 	case "audiobook", "audiobooks", "podcast", "podcasts", "ebook", "ebooks", "manga", "comics":
+		return nil
+	}
+	// A Kłos photo library has no catalog items to match.
+	if librarykind.IsPhotos(folder.Type) {
 		return nil
 	}
 	switch mode {

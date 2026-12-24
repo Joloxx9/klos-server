@@ -124,6 +124,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/notifications"
 	"github.com/Silo-Server/silo-server/internal/opslog"
 	"github.com/Silo-Server/silo-server/internal/partman"
+	"github.com/Silo-Server/silo-server/internal/photos"
 	"github.com/Silo-Server/silo-server/internal/playback"
 	"github.com/Silo-Server/silo-server/internal/playback/planstore"
 	"github.com/Silo-Server/silo-server/internal/pluginhost"
@@ -1913,6 +1914,22 @@ func main() {
 		s.SetLiteraryWorkLinker(literaryWorkService)
 		s.SetEbookEnrichmentQueue(ebooks.NewEnrichmentQueue(deps.DB))
 		deps.Scanner = s
+		// Kłos photo libraries: scanned into photo_assets, never cataloged.
+		if photoSvc, photoErr := photos.New(photos.Config{
+			Pool:     deps.DB,
+			FFmpeg:   func() string { return configWatcher.Config().Playback.FFmpegPath },
+			FFprobe:  func() string { return scanner.FFprobePathFromFFmpeg(configWatcher.Config().Playback.FFmpegPath) },
+			CacheDir: photos.DefaultCacheDir(),
+			Secret:   []byte(cfg.Auth.JWTSecret),
+		}); photoErr != nil {
+			slog.Warn("photo libraries disabled", "component", "photos", "error", photoErr)
+		} else {
+			deps.Photos = photoSvc
+			s.SetPhotoLibraryScan(func(ctx context.Context, folder *models.MediaFolder, scope string) (*scanner.ScanResult, error) {
+				stats, err := photoSvc.Scan(ctx, folder, scope)
+				return &scanner.ScanResult{New: stats.New, Updated: stats.Updated, Unchanged: stats.Unchanged, Missing: stats.Missing, Errors: stats.Errors}, err
+			})
+		}
 		probeEnsurer := scanner.NewPlaybackProbeEnsurer(fileRepo, ffprobePath, cfg.Playback.FFmpegPath, 10*time.Second)
 		// Probe repair and the copy-safety scan follow playback.ffmpeg_path
 		// without a restart; the scanner's own ffprobe path above still does not.

@@ -140,6 +140,8 @@ type scannerImageCacher interface {
 }
 
 type Scanner struct {
+	// photoScan scans Kłos photo libraries (klos_photos.go).
+	photoScan            PhotoLibraryScan
 	fileRepo             *FileRepository
 	groupSnapshotRepo    *ScannedGroupRepository
 	groupOverrideRepo    *MediaGroupOverrideRepository
@@ -324,6 +326,10 @@ func (s *Scanner) ScanFolder(ctx context.Context, folder *models.MediaFolder) (*
 	watchCtx, stopWatch := s.watchFolderContext(ctx, folder.ID)
 	defer stopWatch()
 
+	if librarykind.IsPhotos(folder.Type) {
+		return s.scanPhotoLibrary(watchCtx, folder, "")
+	}
+
 	if librarykind.IsAudiobook(folder.Type) {
 		result, err := s.ScanAudiobookFolder(watchCtx, folder, true)
 		if err != nil {
@@ -401,6 +407,9 @@ func (s *Scanner) ScanSubtree(ctx context.Context, folder *models.MediaFolder, s
 	}
 	watchCtx, stopWatch := s.watchFolderContext(ctx, folder.ID)
 	defer stopWatch()
+	if librarykind.IsPhotos(folder.Type) {
+		return s.scanPhotoLibrary(watchCtx, folder, cleanSubtree)
+	}
 	if librarykind.IsAudiobook(folder.Type) {
 		// collectAudiobookRootScans widens the scope (audiobookScopeRoot); a
 		// file is scanned through its folder.
@@ -3223,6 +3232,10 @@ func (s *Scanner) ScanFile(ctx context.Context, filePath string, folder *models.
 	}
 
 	cleanFile := filepath.Clean(filePath)
+	if librarykind.IsPhotos(folder.Type) {
+		_, err := s.scanPhotoLibrary(ctx, folder, cleanFile)
+		return err
+	}
 	if librarykind.IsAudiobook(folder.Type) {
 		if !SupportsAudioFile(cleanFile) {
 			return fmt.Errorf("unrecognized audio extension: %s", strings.ToLower(filepath.Ext(cleanFile)))

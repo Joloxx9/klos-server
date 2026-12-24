@@ -79,6 +79,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/opslog"
 	"github.com/Silo-Server/silo-server/internal/overlays"
 	"github.com/Silo-Server/silo-server/internal/passwordreset"
+	"github.com/Silo-Server/silo-server/internal/photos"
 	"github.com/Silo-Server/silo-server/internal/playback"
 	"github.com/Silo-Server/silo-server/internal/playback/connectionstore"
 	"github.com/Silo-Server/silo-server/internal/playback/planstore"
@@ -142,6 +143,8 @@ type ArtworkDelivery struct {
 }
 
 type Dependencies struct {
+	// Photos is the Kłos photo library (internal/photos); nil disables it.
+	Photos *photos.Service
 	// WorkQueues tells this process's background workers when their durable
 	// queues hold work; nil leaves each to poll its own.
 	WorkQueues        *workpoll.Poller
@@ -3046,6 +3049,7 @@ func newChiRouter(deps Dependencies) chi.Router {
 		v2deps.AdminDownloadDevices = downloadSvc
 		v2deps.DownloadPrepareAgain = downloadSvc
 	}
+	v2deps.Photos = deps.Photos
 	if ebookReaderHandler != nil {
 		v2deps.EbookProgress = ebookReaderHandler
 		v2deps.EbookConfig = ebookReaderHandler

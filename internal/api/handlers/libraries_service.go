@@ -20,6 +20,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/catalog"
 	"github.com/Silo-Server/silo-server/internal/ctxerr"
 	"github.com/Silo-Server/silo-server/internal/imageutil"
+	"github.com/Silo-Server/silo-server/internal/librarykind"
 	"github.com/Silo-Server/silo-server/internal/metadata"
 	"github.com/Silo-Server/silo-server/internal/models"
 	"github.com/Silo-Server/silo-server/internal/notifications"
@@ -189,8 +190,9 @@ func (h *LibraryHandler) afterLibraryCreated(ctx context.Context, folder *models
 		h.syncBoxSets()
 	}
 
-	// Seed default sections for the new library.
-	if h.SectionRepo != nil {
+	// Seed default sections for the new library. A Kłos photo library has
+	// no catalog items, so no sections.
+	if h.SectionRepo != nil && !librarykind.IsPhotos(folder.Type) {
 		if seedErr := h.SectionRepo.SeedDefaults(ctx, "library", &folder.ID, sections.DefaultLibrarySectionsForType(&folder.ID, folder.Type)); seedErr != nil {
 			slog.WarnContext(ctx, "seed default sections for new library", "component", "api", "library_id", folder.ID, "error", seedErr)
 		}
