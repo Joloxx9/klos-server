@@ -226,8 +226,10 @@ export function PhotoViewer({
         ) : (
           <div
             className={cn(
-              "relative flex size-full items-center justify-center",
-              zoomed ? "overflow-auto" : "overflow-hidden",
+              "relative flex size-full",
+              // Centered by the image's margins when zoomed: a centered flex
+              // box would cut off its top and left edges.
+              zoomed ? "overflow-auto" : "items-center justify-center overflow-hidden",
             )}
             onPointerDown={() => motion && setPlayingMotion(true)}
             onPointerUp={() => motion && setPlayingMotion(false)}
@@ -242,7 +244,7 @@ export function PhotoViewer({
               className={cn(
                 "select-none",
                 zoomed
-                  ? "max-w-none cursor-zoom-out"
+                  ? "m-auto max-w-none shrink-0 cursor-zoom-out"
                   : "max-h-full max-w-full cursor-zoom-in object-contain",
               )}
             />

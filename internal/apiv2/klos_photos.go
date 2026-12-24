@@ -251,14 +251,7 @@ func (reg *Registry) listPhotoTimeline(ctx context.Context, in *PhotoTimelineInp
 	if err != nil {
 		return nil, NewProblem(TypeNotFound, "Photo library not found.")
 	}
-	q := photos.TimelineQuery{LibraryID: libraryID, Kind: in.Kind, Cursor: in.Cursor, Limit: in.Limit}
-	if in.Album != "" {
-		ref, err := photos.DecodeAlbumID(in.Album)
-		if err != nil {
-			return nil, photoProblem(err)
-		}
-		q.Album = &ref
-	}
+	q := photos.TimelineQuery{LibraryID: libraryID, Kind: in.Kind, Cursor: in.Cursor, Limit: in.Limit, AlbumID: in.Album}
 	assets, next, err := svc.Timeline(ctx, photoAccess(ctx), q)
 	if err != nil {
 		return nil, photoProblem(err)
@@ -299,32 +292,19 @@ func (reg *Registry) listPhotoAlbums(ctx context.Context, in *PhotoAlbumsInput) 
 	if err != nil {
 		return nil, NewProblem(TypeNotFound, "Photo library not found.")
 	}
-	access := photoAccess(ctx)
-	var parent *photos.AlbumRef
-	out := PhotoAlbums{}
-	if in.Parent != "" {
-		ref, err := photos.DecodeAlbumID(in.Parent)
-		if err != nil {
-			return nil, photoProblem(err)
-		}
-		parent = &ref
-		out.Name = photos.AlbumName(ref)
-	}
-	albums, err := svc.Albums(ctx, access, libraryID, parent)
+	name, albums, err := svc.Albums(ctx, photoAccess(ctx), libraryID, in.Parent)
 	if err != nil {
 		return nil, photoProblem(err)
 	}
-	out.Albums = make([]PhotoAlbum, 0, len(albums))
+	out := PhotoAlbums{Name: name, Albums: make([]PhotoAlbum, 0, len(albums))}
 	for _, a := range albums {
 		album := PhotoAlbum{ID: photos.EncodeAlbumID(a.Ref), Name: a.Name, Count: a.Count}
 		if !a.Newest.IsZero() {
 			album.Newest = a.Newest.UTC().Format("2006-01-02T15:04:05")
 			album.Oldest = a.Oldest.UTC().Format("2006-01-02T15:04:05")
 		}
-		if a.CoverID != 0 {
-			if cover, err := svc.Asset(ctx, access, a.CoverID); err == nil {
-				album.ThumbnailURL = svc.URL(Prefix, cover, photos.VariantThumb)
-			}
+		if a.Cover != nil {
+			album.ThumbnailURL = svc.URL(Prefix, a.Cover, photos.VariantThumb)
 		}
 		out.Albums = append(out.Albums, album)
 	}

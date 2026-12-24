@@ -1,8 +1,13 @@
 package photos
 
 import (
+	"encoding/base64"
 	"encoding/binary"
+	"path/filepath"
+	"slices"
+	"strings"
 	"testing"
+	"time"
 )
 
 func box(typ string, payload int) []byte {
@@ -77,9 +82,52 @@ func TestParseISO6709(t *testing.T) {
 
 func TestAlbumIDRoundTrip(t *testing.T) {
 	ref := AlbumRef{Root: "/data/photos", Path: "2024/Wakacje"}
-	got, err := DecodeAlbumID(EncodeAlbumID(ref))
+	id := EncodeAlbumID(ref)
+	got, err := decodeAlbumID(id, []string{"/other", "/data/photos"})
 	if err != nil || got != ref {
 		t.Fatalf("got %+v %v", got, err)
+	}
+	if _, err := decodeAlbumID(id, []string{"/other"}); err == nil {
+		t.Fatal("an album of another library's root was accepted")
+	}
+	if raw, _ := base64.RawURLEncoding.DecodeString(id); strings.Contains(string(raw), "/data/photos") {
+		t.Fatal("album ID shows the server path")
+	}
+}
+
+func TestSameMtimeIgnoresNanoseconds(t *testing.T) {
+	file := time.Date(2026, 1, 2, 3, 4, 5, 123456789, time.UTC)
+	if !sameMtime(file, file.Truncate(time.Microsecond)) {
+		t.Fatal("a stored time must equal the file time it came from")
+	}
+	if sameMtime(file, file.Add(time.Millisecond)) {
+		t.Fatal("a changed file must differ")
+	}
+}
+
+func TestOuterRoots(t *testing.T) {
+	got := outerRoots([]string{"/a/b", "/a", "/ab", "/a"})
+	if !slices.Equal(got, []string{"/a", "/ab"}) {
+		t.Fatalf("got %v", got)
+	}
+}
+
+func TestScanTargetsVanishedPath(t *testing.T) {
+	root := t.TempDir()
+	gone := filepath.Join(root, "2024", "Lato")
+	got, err := scanTargets([]string{root}, gone)
+	want := []scanTarget{{root: root, dir: gone, recursive: true}, {root: root, dir: filepath.Join(root, "2024")}}
+	if err != nil || !slices.Equal(got, want) {
+		t.Fatalf("got %+v %v", got, err)
+	}
+}
+
+func TestMP4LengthRejectsOverflowingBox(t *testing.T) {
+	data := append(box("ftyp", 16), box("mdat", 100)...)
+	binary.BigEndian.PutUint32(data[24:], 1)
+	binary.BigEndian.PutUint64(data[32:], 1<<63-1)
+	if l := mp4Length(data, 0); l != 0 {
+		t.Fatalf("got %d", l)
 	}
 }
 

@@ -52,9 +52,18 @@ func (s *Service) Scan(ctx context.Context, folder *models.MediaFolder, scope st
 			roots = append(roots, filepath.Clean(p))
 		}
 	}
+	roots = outerRoots(roots)
 	targets, err := scanTargets(roots, scope)
 	if err != nil {
 		return stats, err
+	}
+	if strings.TrimSpace(scope) == "" {
+		// Photos of a folder taken out of the library leave with it.
+		n, err := s.repo.markOtherRootsMissing(ctx, folder.ID, roots)
+		if err != nil {
+			return stats, fmt.Errorf("photos: removed roots: %w", err)
+		}
+		stats.Missing += n
 	}
 	for _, t := range targets {
 		if err := s.scanTarget(ctx, folder.ID, t, &stats); err != nil {
@@ -71,6 +80,29 @@ func (s *Service) Scan(ctx context.Context, folder *models.MediaFolder, scope st
 	return stats, nil
 }
 
+// outerRoots drops roots inside another root, whose walk already covers them.
+func outerRoots(roots []string) []string {
+	out := make([]string, 0, len(roots))
+	for i, r := range roots {
+		inside := false
+		for k, other := range roots {
+			if (other == r && k < i) || (other != r && underDir(r, other)) {
+				inside = true
+				break
+			}
+		}
+		if !inside {
+			out = append(out, r)
+		}
+	}
+	return out
+}
+
+// underDir reports whether path is dir or lies inside it.
+func underDir(path, dir string) bool {
+	return path == dir || strings.HasPrefix(path, strings.TrimSuffix(dir, string(filepath.Separator))+string(filepath.Separator))
+}
+
 func scanTargets(roots []string, scope string) ([]scanTarget, error) {
 	if strings.TrimSpace(scope) == "" {
 		out := make([]scanTarget, 0, len(roots))
@@ -81,20 +113,30 @@ func scanTargets(roots []string, scope string) ([]scanTarget, error) {
 	}
 	scope = filepath.Clean(scope)
 	dir, recursive := scope, true
-	if info, err := os.Stat(scope); err != nil || !info.IsDir() {
+	info, statErr := os.Stat(scope)
+	if statErr != nil && !errors.Is(statErr, os.ErrNotExist) {
+		return nil, fmt.Errorf("photos: scan path: %w", statErr)
+	}
+	if statErr == nil && !info.IsDir() {
 		dir, recursive = filepath.Dir(scope), false
 	}
 	// The deepest root holding the folder owns it.
 	best := ""
 	for _, r := range roots {
-		if (dir == r || strings.HasPrefix(dir, r+string(filepath.Separator))) && len(r) > len(best) {
+		if underDir(dir, r) && len(r) > len(best) {
 			best = r
 		}
 	}
 	if best == "" {
 		return nil, fmt.Errorf("photos: %s is not in the library", scope)
 	}
-	return []scanTarget{{root: best, dir: dir, recursive: recursive}}, nil
+	out := []scanTarget{{root: best, dir: dir, recursive: recursive}}
+	if statErr != nil && dir != best {
+		// The path is gone, and nothing says whether it was a file or an
+		// album: reconcile both the folder that held it and what was in it.
+		out = append(out, scanTarget{root: best, dir: filepath.Dir(dir)})
+	}
+	return out, nil
 }
 
 func albumOf(root, dir string) string {
@@ -157,7 +199,8 @@ func (s *Service) scanTarget(ctx context.Context, libraryID int, t scanTarget, s
 		})
 	}
 
-	walkErr := s.walk(ctx, t.dir, t.recursive, func(dir string, files []os.DirEntry) {
+	var unreadable []string
+	walkErr := s.walk(ctx, t.dir, t.recursive, &unreadable, func(dir string, files []os.DirEntry) {
 		dirAlbum := albumOf(t.root, dir)
 		for _, j := range s.dirJobs(ctx, dir, files, existing) {
 			j.album = dirAlbum
@@ -189,9 +232,14 @@ func (s *Service) scanTarget(ctx context.Context, libraryID int, t scanTarget, s
 	}
 	var gone []int64
 	for path, row := range existing {
-		if !seen[path] && !row.Missing {
-			gone = append(gone, row.ID)
+		if seen[path] || row.Missing {
+			continue
 		}
+		// A folder that could not be read says nothing about its photos.
+		if slices.ContainsFunc(unreadable, func(dir string) bool { return underDir(path, dir) }) {
+			continue
+		}
+		gone = append(gone, row.ID)
 	}
 	stats.Missing += len(gone)
 	if err := s.repo.markMissing(ctx, gone); err != nil {
@@ -201,13 +249,18 @@ func (s *Service) scanTarget(ctx context.Context, libraryID int, t scanTarget, s
 }
 
 // walk calls visit with the files of dir, then of each subfolder when
-// recursive. Unreadable folders are logged and skipped.
-func (s *Service) walk(ctx context.Context, dir string, recursive bool, visit func(string, []os.DirEntry)) error {
+// recursive. Unreadable folders are logged, added to unreadable and skipped;
+// one that does not exist is simply empty.
+func (s *Service) walk(ctx context.Context, dir string, recursive bool, unreadable *[]string, visit func(string, []os.DirEntry)) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
 	entries, err := os.ReadDir(dir)
+	if errors.Is(err, os.ErrNotExist) {
+		return nil
+	}
 	if err != nil {
+		*unreadable = append(*unreadable, dir)
 		slog.WarnContext(ctx, "photos: folder unreadable", "component", "photos", "dir", dir, "error", err)
 		return nil
 	}
@@ -228,7 +281,7 @@ func (s *Service) walk(ctx context.Context, dir string, recursive bool, visit fu
 	}
 	visit(dir, files)
 	for _, sub := range subdirs {
-		if err := s.walk(ctx, sub, true, visit); err != nil {
+		if err := s.walk(ctx, sub, true, unreadable, visit); err != nil {
 			return err
 		}
 	}
@@ -311,7 +364,13 @@ func rowJob(j job, existing map[string]scanRow, path string) job {
 
 func fileUnchanged(path string, row scanRow) bool {
 	info, err := os.Stat(path)
-	return err == nil && info.Size() == row.FileSize && info.ModTime().Equal(row.FileMtime)
+	return err == nil && info.Size() == row.FileSize && sameMtime(info.ModTime(), row.FileMtime)
+}
+
+// sameMtime compares a file's time with a stored one: PostgreSQL keeps
+// microseconds, file systems nanoseconds.
+func sameMtime(file, stored time.Time) bool {
+	return file.UnixMicro() == stored.UnixMicro()
 }
 
 // unchanged reports whether the job's files are as the row recorded them.
@@ -331,7 +390,7 @@ func (j job) unchanged() bool {
 		return row.Kind == KindPhoto || row.Kind == KindMotion
 	}
 	info, err := os.Stat(j.video)
-	return err == nil && row.LiveVideoMtime != nil && info.ModTime().Equal(*row.LiveVideoMtime)
+	return err == nil && row.LiveVideoMtime != nil && sameMtime(info.ModTime(), *row.LiveVideoMtime)
 }
 
 // scanAsset reads one asset's files, writes its row and renders its

@@ -153,8 +153,12 @@ func (s *Service) Timeline(ctx context.Context, access Access, q TimelineQuery) 
 	if err != nil {
 		return nil, "", err
 	}
-	if q.Album != nil && !slices.Contains(roots, q.Album.Root) {
-		return nil, "", ErrNotFound
+	if q.AlbumID != "" {
+		ref, err := decodeAlbumID(q.AlbumID, roots)
+		if err != nil {
+			return nil, "", err
+		}
+		q.album = &ref
 	}
 	return s.repo.timeline(ctx, q)
 }
@@ -167,35 +171,60 @@ func (s *Service) Months(ctx context.Context, access Access, libraryID int, kind
 	return s.repo.months(ctx, libraryID, kind)
 }
 
-// Albums lists the folders inside parent; a nil parent lists the top level:
-// the folders of the library's root, or its roots when it has several.
-func (s *Service) Albums(ctx context.Context, access Access, libraryID int, parent *AlbumRef) ([]Album, error) {
+// Albums lists the folders inside the album with ID parent, and that album's
+// name; an empty parent lists the top level: the folders of the library's
+// root, or its roots when it has several.
+func (s *Service) Albums(ctx context.Context, access Access, libraryID int, parent string) (string, []Album, error) {
 	roots, err := s.Library(ctx, access, libraryID)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
-	if parent == nil {
-		if len(roots) == 1 {
-			return s.repo.childAlbums(ctx, libraryID, AlbumRef{Root: roots[0]})
+	name := ""
+	var albums []Album
+	if parent == "" {
+		albums, err = s.topAlbums(ctx, libraryID, roots)
+	} else {
+		ref, decodeErr := decodeAlbumID(parent, roots)
+		if decodeErr != nil {
+			return "", nil, decodeErr
 		}
-		out := make([]Album, 0, len(roots))
-		for _, root := range roots {
-			a, err := s.repo.rootAlbum(ctx, libraryID, root)
-			if err != nil {
-				return nil, err
-			}
-			if a.Count == 0 {
-				continue
-			}
-			a.Name = filepath.Base(root)
-			out = append(out, a)
+		name = AlbumName(ref)
+		albums, err = s.repo.childAlbums(ctx, libraryID, ref)
+	}
+	if err != nil {
+		return "", nil, err
+	}
+	ids := make([]int64, 0, len(albums))
+	for _, a := range albums {
+		ids = append(ids, a.CoverID)
+	}
+	covers, err := s.repo.getMany(ctx, ids)
+	if err != nil {
+		return "", nil, err
+	}
+	for i := range albums {
+		albums[i].Cover = covers[albums[i].CoverID]
+	}
+	return name, albums, nil
+}
+
+func (s *Service) topAlbums(ctx context.Context, libraryID int, roots []string) ([]Album, error) {
+	if len(roots) == 1 {
+		return s.repo.childAlbums(ctx, libraryID, AlbumRef{Root: roots[0]})
+	}
+	out := make([]Album, 0, len(roots))
+	for _, root := range roots {
+		a, err := s.repo.rootAlbum(ctx, libraryID, root)
+		if err != nil {
+			return nil, err
 		}
-		return out, nil
+		if a.Count == 0 {
+			continue
+		}
+		a.Name = filepath.Base(root)
+		out = append(out, a)
 	}
-	if !slices.Contains(roots, parent.Root) {
-		return nil, ErrNotFound
-	}
-	return s.repo.childAlbums(ctx, libraryID, *parent)
+	return out, nil
 }
 
 // AlbumName is the display name of an album: its folder's name.
@@ -294,7 +323,7 @@ func (s *Service) ensureRendered(ctx context.Context, a *Asset, variant string) 
 	if _, err := os.Stat(path); err == nil {
 		return path, nil
 	}
-	_, err, _ := s.renders.Do(path, func() (any, error) {
+	_, err, shared := s.renders.Do(path, func() (any, error) {
 		if _, err := os.Stat(path); err == nil {
 			return nil, nil
 		}
@@ -308,6 +337,10 @@ func (s *Service) ensureRendered(ctx context.Context, a *Asset, variant string) 
 		}
 		return nil, writeAtomic(path, out)
 	})
+	if shared && errors.Is(err, context.Canceled) && ctx.Err() == nil {
+		// The request that rendered for everyone went away; this one did not.
+		return s.ensureRendered(ctx, a, variant)
+	}
 	if err != nil {
 		return "", err
 	}

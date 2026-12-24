@@ -2,12 +2,15 @@ package photos
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -88,6 +91,26 @@ func (r *repo) get(ctx context.Context, id int64) (*Asset, error) {
 		return nil, ErrNotFound
 	}
 	return a, err
+}
+
+// getMany returns the assets among ids that are not missing, keyed by ID.
+func (r *repo) getMany(ctx context.Context, ids []int64) (map[int64]*Asset, error) {
+	out := make(map[int64]*Asset, len(ids))
+	if len(ids) == 0 {
+		return out, nil
+	}
+	rows, err := r.pool.Query(ctx, `SELECT `+assetColumns+` FROM photo_assets WHERE id = ANY($1) AND missing_since IS NULL`, ids)
+	if err != nil {
+		return nil, err
+	}
+	assets, err := collectAssets(rows)
+	if err != nil {
+		return nil, err
+	}
+	for _, a := range assets {
+		out[a.ID] = a
+	}
+	return out, nil
 }
 
 // library returns the type, enabled state and roots of a library.
@@ -207,6 +230,14 @@ func (r *repo) markMissing(ctx context.Context, ids []int64) error {
 	return err
 }
 
+// markOtherRootsMissing sets missing_since on the library's rows under a root
+// it no longer has, and returns how many.
+func (r *repo) markOtherRootsMissing(ctx context.Context, libraryID int, roots []string) (int, error) {
+	tag, err := r.pool.Exec(ctx, `UPDATE photo_assets SET missing_since = now()
+		WHERE media_folder_id = $1 AND missing_since IS NULL AND NOT (root_path = ANY($2))`, libraryID, roots)
+	return int(tag.RowsAffected()), err
+}
+
 // purgeMissing deletes the library's rows missing since before cutoff and
 // returns their IDs.
 func (r *repo) purgeMissing(ctx context.Context, libraryID int, cutoff time.Time) ([]int64, error) {
@@ -229,8 +260,9 @@ func (r *repo) purgeMissing(ctx context.Context, libraryID int, cutoff time.Time
 // TimelineQuery selects a page of a library's assets, newest first.
 type TimelineQuery struct {
 	LibraryID int
-	// Album limits the page to the assets directly in one folder.
-	Album *AlbumRef
+	// AlbumID limits the page to the assets directly in one album.
+	AlbumID string
+	album   *AlbumRef
 	// Kind limits the page: "photo", "video" or "motion" (live and motion).
 	Kind   string
 	Cursor string
@@ -243,22 +275,34 @@ type AlbumRef struct {
 	Path string
 }
 
-// EncodeAlbumID turns an album into its opaque wire ID.
-func EncodeAlbumID(ref AlbumRef) string {
-	return base64.RawURLEncoding.EncodeToString([]byte(ref.Root + "\x00" + ref.Path))
+// rootKey stands for a library root in an album ID, which reaches every
+// viewer: the server's folder layout is not theirs to see.
+func rootKey(root string) string {
+	sum := sha256.Sum256([]byte(root))
+	return hex.EncodeToString(sum[:8])
 }
 
-// DecodeAlbumID parses an opaque album ID.
-func DecodeAlbumID(id string) (AlbumRef, error) {
+// EncodeAlbumID turns an album into its opaque wire ID.
+func EncodeAlbumID(ref AlbumRef) string {
+	return base64.RawURLEncoding.EncodeToString([]byte(rootKey(ref.Root) + "\x00" + ref.Path))
+}
+
+// decodeAlbumID parses an album ID of a library with these roots.
+func decodeAlbumID(id string, roots []string) (AlbumRef, error) {
 	raw, err := base64.RawURLEncoding.DecodeString(id)
 	if err != nil {
 		return AlbumRef{}, ErrNotFound
 	}
-	root, path, ok := strings.Cut(string(raw), "\x00")
-	if !ok || root == "" {
+	key, path, ok := strings.Cut(string(raw), "\x00")
+	if !ok || !utf8.ValidString(path) || strings.Contains(path, "\x00") {
 		return AlbumRef{}, ErrNotFound
 	}
-	return AlbumRef{Root: root, Path: path}, nil
+	for _, root := range roots {
+		if rootKey(root) == key {
+			return AlbumRef{Root: root, Path: path}, nil
+		}
+	}
+	return AlbumRef{}, ErrNotFound
 }
 
 func encodeCursor(a *Asset) string {
@@ -290,8 +334,8 @@ func (r *repo) timeline(ctx context.Context, q TimelineQuery) ([]*Asset, string,
 	}
 	conds := []string{"media_folder_id = $1", "missing_since IS NULL"}
 	args := []any{q.LibraryID}
-	if q.Album != nil {
-		args = append(args, q.Album.Root, q.Album.Path)
+	if q.album != nil {
+		args = append(args, q.album.Root, q.album.Path)
 		conds = append(conds, fmt.Sprintf("root_path = $%d AND album_path = $%d", len(args)-1, len(args)))
 	}
 	switch q.Kind {
@@ -345,7 +389,7 @@ func (r *repo) months(ctx context.Context, libraryID int, kind string) ([]MonthC
 	case KindMotion:
 		cond = " AND kind IN ('live', 'motion')"
 	}
-	rows, err := r.pool.Query(ctx, `SELECT extract(year FROM taken_at)::int, extract(month FROM taken_at)::int, count(*)
+	rows, err := r.pool.Query(ctx, `SELECT extract(year FROM taken_at AT TIME ZONE 'UTC')::int, extract(month FROM taken_at AT TIME ZONE 'UTC')::int, count(*)
 		FROM photo_assets WHERE media_folder_id = $1 AND missing_since IS NULL`+cond+`
 		GROUP BY 1, 2 ORDER BY 1 DESC, 2 DESC`, libraryID)
 	if err != nil {
@@ -373,6 +417,8 @@ type Album struct {
 	Newest  time.Time
 	Oldest  time.Time
 	CoverID int64
+	// Cover is the asset CoverID names; Service.Albums fills it in.
+	Cover *Asset
 }
 
 // childAlbums lists the subfolders of parent that hold assets.
@@ -383,7 +429,7 @@ func (r *repo) childAlbums(ctx context.Context, libraryID int, parent AlbumRef) 
 		childExpr = "split_part(album_path, '/', 1)"
 		cond = "album_path <> ''"
 	} else {
-		args = append(args, likeEscape(parent.Path)+"/%", len(parent.Path)+2)
+		args = append(args, likeEscape(parent.Path)+"/%", utf8.RuneCountInString(parent.Path)+2)
 		childExpr = "split_part(substr(album_path, $4::int), '/', 1)"
 		cond = `album_path LIKE $3 ESCAPE '\'`
 	}

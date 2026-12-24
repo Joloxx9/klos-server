@@ -14,6 +14,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/fspath"
 	"github.com/Silo-Server/silo-server/internal/librarykind"
 	"github.com/Silo-Server/silo-server/internal/models"
+	"github.com/Silo-Server/silo-server/internal/photos"
 	"github.com/Silo-Server/silo-server/internal/scanner"
 	"github.com/Silo-Server/silo-server/internal/themesongs"
 )
@@ -651,6 +652,8 @@ func supportsLibraryMediaFile(path, folderType string) bool {
 		return scanner.SupportsEbookFile(path)
 	case librarykind.IsPodcast(folderType):
 		return false
+	case librarykind.IsPhotos(folderType):
+		return photos.SupportsFile(path)
 	default:
 		_, theme := themesongs.OwnerDirectory(path)
 		return scanner.SupportsVideoFile(path) || theme

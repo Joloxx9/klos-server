@@ -12,7 +12,6 @@ import {
   fetchPhotoAlbums,
   fetchPhotoTimeline,
   type PhotoAlbum,
-  type PhotoAsset,
   type PhotoFilter,
 } from "./api";
 import { PhotoGrid } from "./PhotoGrid";
@@ -71,23 +70,26 @@ function AssetsView({
   album,
   kind,
   emptyText,
-  onOpen,
 }: {
   libraryId: number;
   album?: string;
   kind: PhotoFilter;
   emptyText: string;
-  onOpen: (assets: PhotoAsset[], index: number, loadMore: () => void) => void;
 }) {
+  // The open asset, by ID: the viewer pages through the live list, so it goes
+  // on past what was loaded when it opened.
+  const [openId, setOpenId] = useState<string | null>(null);
   const q = useTimeline(libraryId, album, kind, true);
   const assets = useMemo(() => q.data?.pages.flatMap((p) => p.items) ?? [], [q.data]);
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = q;
+  const { hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = q;
   const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+    // After a failed page the retry button asks again, not the scroll position.
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) void fetchNextPage();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError]);
+  const openIndex = openId === null ? -1 : assets.findIndex((a) => a.id === openId);
 
   if (q.isLoading) return <GridSkeleton />;
-  if (q.isError) return <ErrorBox onRetry={() => void q.refetch()} />;
+  if (q.isError && !q.data) return <ErrorBox onRetry={() => void q.refetch()} />;
   if (assets.length === 0) {
     return <p className="text-muted-foreground py-16 text-center">{emptyText}</p>;
   }
@@ -97,9 +99,21 @@ function AssetsView({
         assets={assets}
         hasMore={!!hasNextPage}
         onEndReached={loadMore}
-        onOpen={(a) => onOpen(assets, assets.indexOf(a), loadMore)}
+        onOpen={(a) => setOpenId(a.id)}
       />
       {isFetchingNextPage ? <GridSkeleton /> : null}
+      {isFetchNextPageError && !isFetchingNextPage ? (
+        <ErrorBox onRetry={() => void fetchNextPage()} />
+      ) : null}
+      {openIndex >= 0 ? (
+        <PhotoViewer
+          assets={assets}
+          index={openIndex}
+          onIndexChange={(index) => setOpenId(assets[index]?.id ?? null)}
+          onClose={() => setOpenId(null)}
+          onNearEnd={loadMore}
+        />
+      ) : null}
     </>
   );
 }
@@ -133,14 +147,12 @@ function AlbumsView({
   albumTrail,
   kind,
   onNavigate,
-  onOpenAsset,
 }: {
   libraryId: number;
   album?: string;
   albumTrail: string[];
   kind: PhotoFilter;
   onNavigate: (trail: string[]) => void;
-  onOpenAsset: (assets: PhotoAsset[], index: number, loadMore: () => void) => void;
 }) {
   const albums = useQuery({
     queryKey: ["klos-photos", "albums", libraryId, album ?? ""],
@@ -183,7 +195,6 @@ function AlbumsView({
           album={album}
           kind={kind}
           emptyText={albums.data?.albums.length ? "" : pt("emptyAlbum")}
-          onOpen={onOpenAsset}
         />
       ) : albums.data && albums.data.albums.length === 0 ? (
         <p className="text-muted-foreground py-16 text-center">{pt("empty")}</p>
@@ -211,12 +222,6 @@ export default function PhotosPage({
   );
   const album = albumTrail[albumTrail.length - 1];
 
-  const [viewer, setViewer] = useState<{
-    assets: PhotoAsset[];
-    index: number;
-    loadMore: () => void;
-  } | null>(null);
-
   const update = (patch: Record<string, string | undefined>) => {
     const next = new URLSearchParams(searchParams);
     for (const [k, v] of Object.entries(patch)) {
@@ -225,10 +230,6 @@ export default function PhotosPage({
     }
     setSearchParams(next);
   };
-
-  const openAsset = useCallback((assets: PhotoAsset[], index: number, loadMore: () => void) => {
-    setViewer({ assets, index, loadMore });
-  }, []);
 
   return (
     <div className="px-4 py-4 sm:px-6 sm:py-6 lg:px-10 xl:px-12">
@@ -278,7 +279,7 @@ export default function PhotosPage({
       </div>
 
       {tab === "photos" ? (
-        <AssetsView libraryId={libraryId} kind={kind} emptyText={pt("empty")} onOpen={openAsset} />
+        <AssetsView libraryId={libraryId} kind={kind} emptyText={pt("empty")} />
       ) : (
         <AlbumsView
           libraryId={libraryId}
@@ -286,19 +287,8 @@ export default function PhotosPage({
           albumTrail={albumTrail}
           kind={kind}
           onNavigate={(trail) => update({ album: trail.join(",") || undefined })}
-          onOpenAsset={openAsset}
         />
       )}
-
-      {viewer ? (
-        <PhotoViewer
-          assets={viewer.assets}
-          index={viewer.index}
-          onIndexChange={(index) => setViewer((v) => (v ? { ...v, index } : v))}
-          onClose={() => setViewer(null)}
-          onNearEnd={viewer.loadMore}
-        />
-      ) : null}
     </div>
   );
 }

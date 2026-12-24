@@ -60,7 +60,7 @@ func findMotionVideo(data []byte) (offset, length int64, ok bool) {
 	// files that say they are motion photos, or a Samsung trailer, so an
 	// ordinary JPEG with an embedded thumbnail is never mistaken for one.
 	if xmp != nil && motionFlagRe.Match(xmp) {
-		from := 1024
+		from := min(1024, len(data))
 		for {
 			i := bytes.Index(data[from:], []byte("ftyp"))
 			if i < 0 {
@@ -117,7 +117,8 @@ func mp4Length(data []byte, offset int64) int64 {
 			boxSize = int64(binary.BigEndian.Uint64(data[pos+8 : pos+16]))
 			header = 16
 		}
-		if boxSize < header || pos+boxSize > size {
+		// Compared by subtraction: a crafted 64-bit size would overflow a sum.
+		if boxSize < header || boxSize > size-pos {
 			break
 		}
 		pos += boxSize

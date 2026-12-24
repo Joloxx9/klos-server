@@ -56,6 +56,11 @@ func videoMIME(path string) string {
 	return videoTypes[strings.ToLower(filepath.Ext(path))]
 }
 
+// SupportsFile reports whether a photo library holds files like path.
+func SupportsFile(path string) bool {
+	return imageMIME(path) != "" || videoMIME(path) != ""
+}
+
 // browserImage reports whether browsers show the image format as is; the
 // others (HEIC, TIFF...) are shown through a converted preview.
 func browserImage(mime string) bool {
