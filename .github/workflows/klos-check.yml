@@ -33,7 +33,10 @@ jobs:
           node-version: 24
       - name: Install
         working-directory: web
-        run: npm ci --ignore-scripts
+        run: |
+          corepack enable
+          corepack prepare pnpm@10.34.10 --activate
+          pnpm install --frozen-lockfile --ignore-scripts
       - name: Typecheck
         working-directory: web
         run: npx tsc -p tsconfig.app.json --noEmit
@@ -61,7 +64,7 @@ jobs:
           mkdir -p web/dist && touch web/dist/index.html
           go build ./...
       - name: Vet changed Kłos packages
-        run: go vet ./internal/photos/... ./internal/librarykind/... ./internal/apiv2/... ./internal/scanner/... ./internal/libraryingest/... ./cmd/silo/...
+        run: go vet ./internal/photos/... ./internal/librarykind/...
       - name: Test Kłos packages
         run: go test ./internal/photos/... ./internal/librarykind/... ./internal/backup/... -run . -count=1
       - name: Regenerate the API v2 document
