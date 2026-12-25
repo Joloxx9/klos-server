@@ -42,6 +42,8 @@ import {
 import { contentLevelLabel } from "./useLibraryForm";
 import type { LevelChainItem, LibraryFormController } from "./useLibraryForm";
 import { LibraryTranslatePanel } from "./LibraryTranslatePanel";
+import { LibraryDialogueCard } from "./LibraryDialogueCard";
+import { SettingCard, SWITCH_TOUCH_TARGET } from "./SettingCard";
 
 // An example folder path, which is data in every language.
 const FOLDER_PATH_PLACEHOLDER = "/mnt/media/movies";
@@ -56,39 +58,8 @@ function libraryMetadataLanguages() {
 // empty artwork_language: artwork follows the metadata language.
 const ARTWORK_FOLLOWS_METADATA = "follow";
 
-// Widens a switch's hit area to 44px on a phone without changing how it looks.
-const SWITCH_TOUCH_TARGET =
-  "relative max-sm:after:absolute max-sm:after:-inset-x-2 max-sm:after:-inset-y-3.5";
-
 // Grows a native checkbox to a comfortable tap size on a phone.
 const CHECKBOX_SIZE = "size-5 shrink-0 sm:size-3.5";
-
-function SettingCard({
-  htmlFor,
-  title,
-  description,
-  children,
-  footer,
-}: {
-  htmlFor?: string;
-  title: string;
-  description: string;
-  children: ReactNode;
-  footer?: ReactNode;
-}) {
-  return (
-    <div className="border-border bg-surface rounded-xl border p-3.5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0 space-y-1">
-          <Label htmlFor={htmlFor}>{title}</Label>
-          <p className="text-muted-foreground text-xs leading-relaxed">{description}</p>
-          {footer}
-        </div>
-        {children}
-      </div>
-    </div>
-  );
-}
 
 export function GeneralFields({
   form,
@@ -831,6 +802,7 @@ export function AdvancedFields({
           />
         </SettingCard>
       )}
+      <LibraryDialogueCard form={form} />
     </div>
   );
 }
