@@ -803,6 +803,7 @@ func registerAll(reg *Registry) {
 	registerAdminPlaybackCommands(reg)
 	registerAdminPlaybackTerminate(reg)
 	registerAdminNodeSessions(reg)
+	registerAdminMediaTransfers(reg)
 	registerUserLibraries(reg)
 	registerPolicyCapability(reg)
 	registerArtwork(reg)
