@@ -390,7 +390,7 @@ function LibraryCard({
                 : t("web.settings.library.editOverrides")}
             </span>
           </Button>
-          <div className="surface-panel-subtle flex items-center justify-between rounded-[1rem] px-3 py-2 sm:min-w-[180px]">
+          <div className="surface-panel-subtle flex items-center justify-between gap-3 rounded-[1rem] px-3 py-2 sm:min-w-[180px]">
             <Label htmlFor={controlId} className="text-xs font-medium">
               {t("web.settings.library.visibleInNavigation")}
             </Label>
