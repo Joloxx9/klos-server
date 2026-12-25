@@ -9,10 +9,17 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+// newsletterNotPlainVideo keeps plays h of titles in a plain videos library out
+// of the recap. Such a library holds raw recordings titled from file names, and
+// each of them is its own item, so checking the played item is enough.
+const newsletterNotPlainVideo = ` AND NOT EXISTS (SELECT 1 FROM media_item_libraries mil JOIN media_folders pf ON pf.id=mil.media_folder_id
+  WHERE mil.content_id=h.media_item_id AND pf.plain_videos)`
+
 // newsletterEntries reads committed availability events, not metadata dates:
 // an episode can exist in the catalog months before its file arrives.
 // Titles and synopses come in the newsletter's language when the catalog has
-// them, and each entry is marked with the recipient's reason to care.
+// them, and each entry is marked with the recipient's reason to care. Plain
+// videos libraries are left out.
 func (s *System) newsletterEntries(ctx context.Context, tx pgx.Tx, k profileKey, p DeliveryPreferences, language string, from, to time.Time) ([]newsletter.Entry, error) {
 	rows, err := tx.Query(ctx, `SELECT r.kind,COALESCE(r.item_id,''),COALESCE(r.series_id,''),COALESCE(r.episode_id,''),r.library_id,
  COALESCE(f.name,''),COALESCE(r.season_number,0),COALESCE(r.episode_number,0),r.created_at,
@@ -29,6 +36,7 @@ func (s *System) newsletterEntries(ctx context.Context, tx pgx.Tx, k profileKey,
   WHERE l.episode_content_id=e.content_id AND (lower(l.language)=$5::text OR lower(l.language) LIKE $5::text||'-%')
   ORDER BY lower(l.language)=$5::text DESC LIMIT 1) el ON true
  WHERE r.created_at>$1 AND r.created_at<=$2 AND ((r.kind='movie' AND $3) OR (r.kind='episode' AND $4))
+ AND NOT f.plain_videos
  ORDER BY r.created_at DESC,r.id DESC LIMIT 2000`, from, to, p.Movies, p.Episodes, language)
 	if err != nil {
 		return nil, err
@@ -213,7 +221,7 @@ func (s *System) newsletterRecap(ctx context.Context, tx pgx.Tx, k profileKey, p
  COALESCE(series.title,''),h.watched_seconds,h.completed,h.played_seconds,h.ended_at,COALESCE(e.series_id,m.content_id,'')
  FROM admin_playback_history h LEFT JOIN media_items m ON m.content_id=h.media_item_id
  LEFT JOIN episodes e ON e.content_id=h.media_item_id LEFT JOIN media_items series ON series.content_id=e.series_id
- WHERE h.user_id=$1 AND h.profile_id=$2 AND h.ended_at>=$3 AND h.ended_at<$4 ORDER BY h.ended_at DESC LIMIT 10000`, k.userID, k.profileID, from, to)
+ WHERE h.user_id=$1 AND h.profile_id=$2 AND h.ended_at>=$3 AND h.ended_at<$4`+newsletterNotPlainVideo+` ORDER BY h.ended_at DESC LIMIT 10000`, k.userID, k.profileID, from, to)
 		if err != nil {
 			return nil, err
 		}
@@ -256,7 +264,7 @@ func (s *System) newsletterRecap(ctx context.Context, tx pgx.Tx, k profileKey, p
  FROM admin_playback_history h LEFT JOIN episodes e ON e.content_id=h.media_item_id
  LEFT JOIN media_items m ON m.content_id=h.media_item_id LEFT JOIN media_items series ON series.content_id=e.series_id
  WHERE h.ended_at>=$1 AND h.ended_at<$2 AND (h.watched_seconds>=300 OR h.completed)
- AND COALESCE(e.series_id,m.content_id) IS NOT NULL
+ AND COALESCE(e.series_id,m.content_id) IS NOT NULL`+newsletterNotPlainVideo+`
  GROUP BY 1,2 HAVING COUNT(DISTINCT (h.user_id,h.profile_id))>=$3 ORDER BY 3 DESC,COUNT(*) DESC,1 LIMIT 100`, from, to, max(1, settings.Recap.PopularMinViewers))
 		if err != nil {
 			return nil, err
