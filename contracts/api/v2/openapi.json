@@ -22519,6 +22519,467 @@
         ],
         "type": "object"
       },
+      "AdminOnScreenCorrection": {
+        "additionalProperties": false,
+        "properties": {
+          "person": {
+            "description": "Position in people, or -1 for nobody in the cast. Omit to go back to what the analysis thought",
+            "examples": [
+              0
+            ],
+            "format": "int64",
+            "minimum": -1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "AdminOnScreenFile": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "The file's library is analysed",
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "error": {
+            "description": "Why the last attempt failed",
+            "examples": [
+              ""
+            ],
+            "type": "string"
+          },
+          "file_id": {
+            "description": "Opaque identifier",
+            "examples": [
+              "42"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "file_name": {
+            "examples": [
+              "His Girl Friday (1940).mkv"
+            ],
+            "type": "string"
+          },
+          "generated_at": {
+            "description": "When the result was made",
+            "format": "date-time",
+            "pattern": "^(?:[1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[2-9])-",
+            "patternDescription": "a non-zero RFC 3339 instant",
+            "type": "string"
+          },
+          "has_result": {
+            "description": "Players can show people for this file",
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "progress": {
+            "description": "0 to 1 while running",
+            "examples": [
+              1
+            ],
+            "format": "double",
+            "type": "number"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "running",
+              "ready",
+              "unusable"
+            ],
+            "examples": [
+              "ready"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "description": "Movie, or series with season and episode",
+            "examples": [
+              "His Girl Friday"
+            ],
+            "type": "string"
+          },
+          "took_seconds": {
+            "description": "How long the analysis took",
+            "examples": [
+              240
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "worker": {
+            "description": "Where it last ran",
+            "examples": [
+              "Remote"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_id",
+          "title",
+          "file_name",
+          "state",
+          "enabled",
+          "has_result",
+          "progress"
+        ],
+        "type": "object"
+      },
+      "AdminOnScreenGroup": {
+        "additionalProperties": false,
+        "properties": {
+          "confidence": {
+            "description": "How sure the analysis was, 0 to 1",
+            "examples": [
+              0.82
+            ],
+            "format": "double",
+            "type": "number"
+          },
+          "corrected": {
+            "description": "An administrator named them",
+            "examples": [
+              false
+            ],
+            "type": "boolean"
+          },
+          "first_seen": {
+            "description": "Seconds from the start of the file",
+            "examples": [
+              64
+            ],
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "description": "Number within this result",
+            "examples": [
+              0
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "person": {
+            "description": "Position in people; absent when nobody in the cast is a sure match",
+            "examples": [
+              0
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "pictures": {
+            "description": "Their face at different moments, as data: URLs; never null",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "seconds": {
+            "description": "Time on screen",
+            "examples": [
+              1830
+            ],
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "corrected",
+          "confidence",
+          "seconds",
+          "first_seen",
+          "pictures"
+        ],
+        "type": "object"
+      },
+      "AdminOnScreenGroups": {
+        "additionalProperties": false,
+        "properties": {
+          "groups": {
+            "description": "Longest on screen first; never null",
+            "items": {
+              "$ref": "#/components/schemas/AdminOnScreenGroup"
+            },
+            "type": "array"
+          },
+          "people": {
+            "description": "The cast to name them from; never null",
+            "items": {
+              "$ref": "#/components/schemas/OnScreenPerson"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "people",
+          "groups"
+        ],
+        "type": "object"
+      },
+      "AdminOnScreenItem": {
+        "additionalProperties": false,
+        "properties": {
+          "files": {
+            "description": "Never null",
+            "items": {
+              "$ref": "#/components/schemas/AdminOnScreenFile"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "type": "object"
+      },
+      "AdminOnScreenLibrary": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "The library's files are analysed",
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "failed": {
+            "description": "Files given up on",
+            "examples": [
+              3
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Opaque identifier",
+            "examples": [
+              "1"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Movies"
+            ],
+            "type": "string"
+          },
+          "ready": {
+            "description": "Files players can show people for",
+            "examples": [
+              800
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "scanning": {
+            "description": "Files being analysed now",
+            "examples": [
+              1
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "description": "Video files",
+            "examples": [
+              1200
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "waiting": {
+            "description": "Files not analysed yet",
+            "examples": [
+              396
+            ],
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "enabled",
+          "total",
+          "ready",
+          "failed",
+          "waiting",
+          "scanning"
+        ],
+        "type": "object"
+      },
+      "AdminOnScreenPlace": {
+        "additionalProperties": false,
+        "properties": {
+          "capable": {
+            "description": "The place carries the engine and has an Intel GPU, which the analysis needs",
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Files are analysed here",
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "error": {
+            "description": "Why the analysis last stopped here",
+            "examples": [
+              ""
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "The node's name; absent for this server",
+            "examples": [
+              "Remote"
+            ],
+            "type": "string"
+          },
+          "node_id": {
+            "description": "Transcode node; absent for this server",
+            "examples": [
+              "3"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "online": {
+            "description": "The place takes work now",
+            "examples": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "online",
+          "capable"
+        ],
+        "type": "object"
+      },
+      "AdminOnScreenQueued": {
+        "additionalProperties": false,
+        "properties": {
+          "queued": {
+            "examples": [
+              2
+            ],
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "queued"
+        ],
+        "type": "object"
+      },
+      "AdminOnScreenSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "library_ids": {
+            "description": "Libraries to analyse; empty turns the analysis off",
+            "items": {
+              "description": "Opaque identifier",
+              "examples": [
+                "1"
+              ],
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "local": {
+            "description": "Analyse on this server",
+            "examples": [
+              false
+            ],
+            "type": "boolean"
+          },
+          "node_ids": {
+            "description": "Transcode nodes to analyse on",
+            "items": {
+              "description": "Opaque identifier",
+              "examples": [
+                "1"
+              ],
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          }
+        },
+        "required": [
+          "library_ids",
+          "local",
+          "node_ids"
+        ],
+        "type": "object"
+      },
+      "AdminOnScreenStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "failed": {
+            "description": "Files that failed last; never null",
+            "items": {
+              "$ref": "#/components/schemas/AdminOnScreenFile"
+            },
+            "type": "array"
+          },
+          "libraries": {
+            "description": "Movie, TV and mixed libraries; never null",
+            "items": {
+              "$ref": "#/components/schemas/AdminOnScreenLibrary"
+            },
+            "type": "array"
+          },
+          "places": {
+            "description": "This server first, then every transcode node; never null",
+            "items": {
+              "$ref": "#/components/schemas/AdminOnScreenPlace"
+            },
+            "type": "array"
+          },
+          "recent": {
+            "description": "Files finished last; never null",
+            "items": {
+              "$ref": "#/components/schemas/AdminOnScreenFile"
+            },
+            "type": "array"
+          },
+          "running": {
+            "description": "Files being analysed; never null",
+            "items": {
+              "$ref": "#/components/schemas/AdminOnScreenFile"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "places",
+          "libraries",
+          "running",
+          "recent",
+          "failed"
+        ],
+        "type": "object"
+      },
       "AdminOperationalLog": {
         "additionalProperties": false,
         "properties": {
@@ -64361,6 +64822,84 @@
         ],
         "type": "object"
       },
+      "OnScreenPerson": {
+        "additionalProperties": false,
+        "properties": {
+          "character": {
+            "description": "Who they play",
+            "examples": [
+              "Walter Burns"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "Person identifier; absent when the person has since been removed",
+            "examples": [
+              "1204"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "examples": [
+              "Cary Grant"
+            ],
+            "type": "string"
+          },
+          "photo_url": {
+            "description": "Their photo; may be relative to the server",
+            "examples": [
+              "/artwork/people/1204/w300.jpg"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "OnScreenSegment": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "description": "Seconds from the start of the file, exclusive",
+            "examples": [
+              341
+            ],
+            "format": "double",
+            "type": "number"
+          },
+          "people": {
+            "description": "Positions in people; never empty",
+            "examples": [
+              [
+                0,
+                2
+              ]
+            ],
+            "items": {
+              "format": "int64",
+              "type": "integer"
+            },
+            "type": "array"
+          },
+          "start": {
+            "description": "Seconds from the start of the file",
+            "examples": [
+              312.5
+            ],
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "people"
+        ],
+        "type": "object"
+      },
       "OnboardingCapabilitiesOutputBody": {
         "additionalProperties": false,
         "properties": {
@@ -83090,6 +83629,39 @@
         "required": [
           "start_seconds",
           "end_seconds"
+        ],
+        "type": "object"
+      },
+      "WatchOnScreen": {
+        "additionalProperties": false,
+        "properties": {
+          "file_id": {
+            "description": "Opaque identifier",
+            "examples": [
+              "42"
+            ],
+            "minLength": 1,
+            "type": "string"
+          },
+          "people": {
+            "description": "Everyone the segments name; empty, never null",
+            "items": {
+              "$ref": "#/components/schemas/OnScreenPerson"
+            },
+            "type": "array"
+          },
+          "segments": {
+            "description": "In order and apart; nobody is known to be on screen between them. Empty, never null",
+            "items": {
+              "$ref": "#/components/schemas/OnScreenSegment"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "file_id",
+          "people",
+          "segments"
         ],
         "type": "object"
       },
@@ -131750,6 +132322,320 @@
         "x-silo-service-backed": true
       }
     },
+    "/api/v2/admin/items/{id}/onscreen": {
+      "get": {
+        "operationId": "getAdminItemOnScreen",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Movie or episode",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Movie or episode",
+              "examples": [
+                "1234567890"
+              ],
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOnScreenItem"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Kłos: where the on-screen analysis of an item's files stands.",
+        "tags": [
+          "admin-catalog"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/items/{id}/onscreen/analyze": {
+      "post": {
+        "operationId": "analyzeAdminItemOnScreen",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Movie or episode",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Movie or episode",
+              "examples": [
+                "1234567890"
+              ],
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOnScreenQueued"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Kłos: analyse an item's files again, ahead of the others. The previous result keeps serving until then; corrected names are lost.",
+        "tags": [
+          "admin-catalog"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-demo-restricted": true,
+        "x-silo-retry-safety": "non_retryable",
+        "x-silo-service-backed": true
+      }
+    },
     "/api/v2/admin/items/{id}/redetect-intro": {
       "post": {
         "operationId": "redetectAdminEpisodeIntro",
@@ -146407,6 +147293,838 @@
         "summary": "Send one synchronous sample to a server notification channel.",
         "tags": [
           "admin"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-demo-restricted": true,
+        "x-silo-retry-safety": "non_retryable",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/onscreen": {
+      "get": {
+        "operationId": "getAdminOnScreen",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOnScreenStatus"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Kłos: where the on-screen analysis runs, its progress in each library, and its last files.",
+        "tags": [
+          "admin-catalog"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/onscreen/files/{file_id}/groups": {
+      "get": {
+        "operationId": "listAdminOnScreenGroups",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Media file",
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "description": "Media file",
+              "examples": [
+                "42"
+              ],
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOnScreenGroups"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Kłos: the people found in a file, with pictures, to correct their names.",
+        "tags": [
+          "admin-catalog"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/onscreen/files/{file_id}/groups/{group}": {
+      "post": {
+        "operationId": "correctAdminOnScreenGroup",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Media file",
+            "in": "path",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "description": "Media file",
+              "examples": [
+                "42"
+              ],
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group number",
+            "in": "path",
+            "name": "group",
+            "required": true,
+            "schema": {
+              "description": "Group number",
+              "examples": [
+                0
+              ],
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminOnScreenCorrection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "408": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Request Timeout"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Kłos: say who a person found in a file is.",
+        "tags": [
+          "admin-catalog"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-demo-restricted": true,
+        "x-silo-retry-safety": "non_retryable",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/onscreen/retry": {
+      "post": {
+        "operationId": "retryAdminOnScreen",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOnScreenQueued"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Kłos: analyse the files that failed again.",
+        "tags": [
+          "admin-catalog"
+        ],
+        "x-silo-class": "acting_admin",
+        "x-silo-demo-restricted": true,
+        "x-silo-retry-safety": "non_retryable",
+        "x-silo-service-backed": true
+      }
+    },
+    "/api/v2/admin/onscreen/settings": {
+      "post": {
+        "operationId": "updateAdminOnScreen",
+        "parameters": [
+          {
+            "description": "Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminOnScreenSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOnScreenStatus"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "408": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Request Timeout"
+          },
+          "413": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "415": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Kłos: choose which libraries are analysed and where: this server, transcode nodes, or both. Only a place with an Intel GPU can.",
+        "tags": [
+          "admin-catalog"
         ],
         "x-silo-class": "acting_admin",
         "x-silo-demo-restricted": true,
@@ -339490,6 +341208,192 @@
         "x-silo-service-backed": true
       }
     },
+    "/api/v2/watch/{id}/onscreen": {
+      "get": {
+        "operationId": "getWatchOnScreen",
+        "parameters": [
+          {
+            "description": "Optional while no profile on the authenticated account is PIN-protected or access-restricted (content-rating, advisory-age or library limits). Otherwise it is required: a request without it, or with an empty value, is refused with 422 validation_failed at header.x-profile-id. An API key, on an operation that admits one, is not held to this: a profile key's binding supplies the header and refuses any other profile, and an account key may name any profile on its account without X-Profile-Token, or send no header and act with the account's own access rather than one profile's limits and state. When present, it must name a profile of the authenticated account.",
+            "in": "header",
+            "name": "X-Profile-Id",
+            "schema": {
+              "examples": [
+                "1"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked",
+            "in": "header",
+            "name": "X-Profile-Token",
+            "schema": {
+              "examples": [
+                "pvt_5f3a9c1e7b2d4e8fa0c6"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Movie or episode",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "Movie or episode",
+              "examples": [
+                "1234567890"
+              ],
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "The file being played, one of the item's versions",
+            "explode": false,
+            "in": "query",
+            "name": "file_id",
+            "required": true,
+            "schema": {
+              "description": "The file being played, one of the item's versions",
+              "examples": [
+                "42"
+              ],
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          {
+            "description": "Client device identifier",
+            "in": "header",
+            "name": "X-Silo-Device-Id",
+            "schema": {
+              "description": "Client device identifier",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WatchOnScreen"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "406": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Acceptable"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Kłos: who of the cast is on screen in one of an item's files, and when. 404 when the file has not been analysed.",
+        "tags": [
+          "watch"
+        ],
+        "x-silo-class": "profile_scoped",
+        "x-silo-origin-decisions": {
+          "granted_app": {
+            "verdict": "allowed",
+            "reason": "reading the catalog"
+          }
+        },
+        "x-silo-service-backed": true
+      }
+    },
     "/api/v2/watch/{id}/trickplay": {
       "get": {
         "operationId": "getWatchTrickplay",
@@ -344453,6 +346357,95 @@
               }
             },
             "description": "Node, the core's source authority or the node's mount unavailable"
+          }
+        }
+      },
+      {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/x-silo-worker-protocols/schemas/onscreen_NodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "description": "Kłos: work out who of the given cast is on screen, and when, in the granted source, on this node's Intel GPU, one file at a time. 200 begins as the work does: one JSON line of progress every few seconds, and the result or the failure as the last line. A node that declares a job cap refuses new work once it runs that many jobs (the jobs health reports as active_jobs, admitted and not yet counted included) with 503, X-Silo-Node-Refusal: at_capacity and Retry-After.",
+        "retry_safety": "non_retryable",
+        "listener": "transcode_node",
+        "method": "POST",
+        "path": "/klos/onscreen/analyze",
+        "handler": "(*internal/transcodenode.Server).handleOnScreenAnalyze",
+        "auth_class": "node_bearer",
+        "responses": {
+          "200": {
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Line"
+                }
+              }
+            },
+            "description": "Progress lines, then the result or the failure"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Line"
+                }
+              }
+            },
+            "description": "Invalid request, or a missing or refused source grant"
+          },
+          "401": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Line"
+                }
+              }
+            },
+            "description": "This node's mount does not show the approved source revision"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Line"
+                }
+              }
+            },
+            "description": "No usable Intel GPU, another analysis running, the node at its job cap, re-probing, draining or unconfigured, or the source not reachable",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds, with the refusal header.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Silo-Node-Refusal": {
+                "description": "Why the node refused new work: at_capacity at the job cap it declares (SILO_NODE_MAX_TRANSCODES), storage_full at the prepared-download budget it declares. Absent on every other 503, a draining refusal included; a caller that does not know it treats the 503 as a draining refusal.",
+                "schema": {
+                  "enum": [
+                    "at_capacity",
+                    "storage_full"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
@@ -354729,6 +356722,222 @@
         "required": [
           "server_path",
           "node_path"
+        ],
+        "type": "object"
+      },
+      "onscreen_CastMember": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "portraits": {
+            "items": {
+              "contentEncoding": "base64",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "portraits"
+        ],
+        "type": "object"
+      },
+      "onscreen_Cluster": {
+        "additionalProperties": false,
+        "properties": {
+          "appearances": {
+            "items": {
+              "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Range"
+            },
+            "type": "array"
+          },
+          "confidence": {
+            "format": "double",
+            "type": "number"
+          },
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "personId": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "thumbnails": {
+            "items": {
+              "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Thumbnail"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "confidence",
+          "appearances"
+        ],
+        "type": "object"
+      },
+      "onscreen_Document": {
+        "additionalProperties": false,
+        "properties": {
+          "clusters": {
+            "items": {
+              "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Cluster"
+            },
+            "type": "array"
+          },
+          "duration": {
+            "format": "double",
+            "type": "number"
+          },
+          "people": {
+            "items": {
+              "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Person"
+            },
+            "type": "array"
+          },
+          "scenes": {
+            "items": {
+              "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Range"
+            },
+            "type": "array"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "duration",
+          "people",
+          "scenes",
+          "clusters"
+        ],
+        "type": "object"
+      },
+      "onscreen_Error": {
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "type": "object"
+      },
+      "onscreen_Line": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Error"
+          },
+          "progress": {
+            "format": "double",
+            "type": "number"
+          },
+          "result": {
+            "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Document"
+          }
+        },
+        "type": "object"
+      },
+      "onscreen_NodeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cast": {
+            "items": {
+              "$ref": "#/x-silo-worker-protocols/schemas/onscreen_CastMember"
+            },
+            "type": "array"
+          },
+          "skip": {
+            "items": {
+              "$ref": "#/x-silo-worker-protocols/schemas/onscreen_Range"
+            },
+            "type": "array"
+          },
+          "source_grant": {
+            "description": "The core's grant for the media file",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_grant",
+          "cast"
+        ],
+        "type": "object"
+      },
+      "onscreen_Person": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "onscreen_Range": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "double",
+            "type": "number"
+          },
+          "start": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "type": "object"
+      },
+      "onscreen_Thumbnail": {
+        "additionalProperties": false,
+        "properties": {
+          "picture": {
+            "contentEncoding": "base64",
+            "type": "string"
+          },
+          "time": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "time"
         ],
         "type": "object"
       },

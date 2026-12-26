@@ -2110,6 +2110,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v2/admin/email/smtp": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Read the live outbound email settings, password included, for an admin tool that sends its own email. */
+    get: operations["getAdminSMTPSettings"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v2/admin/email/test": {
     parameters: {
       query?: never;
@@ -3177,6 +3194,40 @@ export interface paths {
     put?: never;
     /** Request cancellation only for a job belonging to the authorized item. */
     post: operations["cancelAdminMetadataTranslation"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/items/{id}/onscreen": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kłos: where the on-screen analysis of an item's files stands. */
+    get: operations["getAdminItemOnScreen"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/items/{id}/onscreen/analyze": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Kłos: analyse an item's files again, ahead of the others. The previous result keeps serving until then; corrected names are lost. */
+    post: operations["analyzeAdminItemOnScreen"];
     delete?: never;
     options?: never;
     head?: never;
@@ -4444,6 +4495,91 @@ export interface paths {
     put?: never;
     /** Send one synchronous sample to a server notification channel. */
     post: operations["testAdminNotificationServerChannel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/onscreen": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kłos: where the on-screen analysis runs, its progress in each library, and its last files. */
+    get: operations["getAdminOnScreen"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/onscreen/files/{file_id}/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kłos: the people found in a file, with pictures, to correct their names. */
+    get: operations["listAdminOnScreenGroups"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/onscreen/files/{file_id}/groups/{group}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Kłos: say who a person found in a file is. */
+    post: operations["correctAdminOnScreenGroup"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/onscreen/retry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Kłos: analyse the files that failed again. */
+    post: operations["retryAdminOnScreen"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/admin/onscreen/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Kłos: choose which libraries are analysed and where: this server, transcode nodes, or both. Only a place with an Intel GPU can. */
+    post: operations["updateAdminOnScreen"];
     delete?: never;
     options?: never;
     head?: never;
@@ -14930,6 +15066,92 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v2/photos/assets/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** One photo or video of a Kłos photo library, with its camera details. */
+    get: operations["getPhotoAsset"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/photos/assets/{id}/{variant}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A photo library asset's thumbnail, preview, original or video, with byte ranges. Authorized by the signed URL a photo read handed out, not by a session. */
+    get: operations["readPhotoAssetFile"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    /** A photo library asset's thumbnail, preview, original or video, with byte ranges. Authorized by the signed URL a photo read handed out, not by a session. */
+    head: operations["headPhotoAssetFile"];
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/photos/libraries/{id}/albums": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The albums (folders) of a Kłos photo library, or those inside one album. */
+    get: operations["listPhotoAlbums"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/photos/libraries/{id}/months": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** How many photos and videos a Kłos photo library holds from each month, for a timeline scrubber. */
+    get: operations["listPhotoMonths"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/photos/libraries/{id}/timeline": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A page of a Kłos photo library's photos and videos, newest first. */
+    get: operations["listPhotoTimeline"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v2/playback/{session_id}": {
     parameters: {
       query?: never;
@@ -18323,6 +18545,23 @@ export interface paths {
     };
     /** What was just said: the last lines of the playing file's transcript that ended in the 30 seconds before the playhead. */
     get: operations["getWatchDialogueLines"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v2/watch/{id}/onscreen": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kłos: who of the cast is on screen in one of an item's files, and when. 404 when the file has not been analysed. */
+    get: operations["getWatchOnScreen"];
     put?: never;
     post?: never;
     delete?: never;
@@ -27764,6 +28003,225 @@ export interface components {
       /** Format: int64 */
       upstream_status?: number;
     };
+    AdminOnScreenCorrection: {
+      /**
+       * Format: int64
+       * @description Position in people, or -1 for nobody in the cast. Omit to go back to what the analysis thought
+       * @example 0
+       */
+      person?: number;
+    };
+    AdminOnScreenFile: {
+      /**
+       * @description The file's library is analysed
+       * @example true
+       */
+      enabled: boolean;
+      /**
+       * @description Why the last attempt failed
+       * @example
+       */
+      error?: string;
+      /**
+       * @description Opaque identifier
+       * @example 42
+       */
+      file_id: string;
+      /** @example His Girl Friday (1940).mkv */
+      file_name: string;
+      /**
+       * Format: date-time
+       * @description When the result was made
+       */
+      generated_at?: string;
+      /**
+       * @description Players can show people for this file
+       * @example true
+       */
+      has_result: boolean;
+      /**
+       * Format: double
+       * @description 0 to 1 while running
+       * @example 1
+       */
+      progress: number;
+      /**
+       * @example ready
+       * @enum {string}
+       */
+      state: "pending" | "running" | "ready" | "unusable";
+      /**
+       * @description Movie, or series with season and episode
+       * @example His Girl Friday
+       */
+      title: string;
+      /**
+       * Format: int64
+       * @description How long the analysis took
+       * @example 240
+       */
+      took_seconds?: number;
+      /**
+       * @description Where it last ran
+       * @example Remote
+       */
+      worker?: string;
+    };
+    AdminOnScreenGroup: {
+      /**
+       * Format: double
+       * @description How sure the analysis was, 0 to 1
+       * @example 0.82
+       */
+      confidence: number;
+      /**
+       * @description An administrator named them
+       * @example false
+       */
+      corrected: boolean;
+      /**
+       * Format: double
+       * @description Seconds from the start of the file
+       * @example 64
+       */
+      first_seen: number;
+      /**
+       * Format: int64
+       * @description Number within this result
+       * @example 0
+       */
+      id: number;
+      /**
+       * Format: int64
+       * @description Position in people; absent when nobody in the cast is a sure match
+       * @example 0
+       */
+      person?: number;
+      /** @description Their face at different moments, as data: URLs; never null */
+      pictures: string[];
+      /**
+       * Format: double
+       * @description Time on screen
+       * @example 1830
+       */
+      seconds: number;
+    };
+    AdminOnScreenGroups: {
+      /** @description Longest on screen first; never null */
+      groups: components["schemas"]["AdminOnScreenGroup"][];
+      /** @description The cast to name them from; never null */
+      people: components["schemas"]["OnScreenPerson"][];
+    };
+    AdminOnScreenItem: {
+      /** @description Never null */
+      files: components["schemas"]["AdminOnScreenFile"][];
+    };
+    AdminOnScreenLibrary: {
+      /**
+       * @description The library's files are analysed
+       * @example true
+       */
+      enabled: boolean;
+      /**
+       * Format: int64
+       * @description Files given up on
+       * @example 3
+       */
+      failed: number;
+      /**
+       * @description Opaque identifier
+       * @example 1
+       */
+      id: string;
+      /** @example Movies */
+      name: string;
+      /**
+       * Format: int64
+       * @description Files players can show people for
+       * @example 800
+       */
+      ready: number;
+      /**
+       * Format: int64
+       * @description Files being analysed now
+       * @example 1
+       */
+      scanning: number;
+      /**
+       * Format: int64
+       * @description Video files
+       * @example 1200
+       */
+      total: number;
+      /**
+       * Format: int64
+       * @description Files not analysed yet
+       * @example 396
+       */
+      waiting: number;
+    };
+    AdminOnScreenPlace: {
+      /**
+       * @description The place carries the engine and has an Intel GPU, which the analysis needs
+       * @example true
+       */
+      capable: boolean;
+      /**
+       * @description Files are analysed here
+       * @example true
+       */
+      enabled: boolean;
+      /**
+       * @description Why the analysis last stopped here
+       * @example
+       */
+      error?: string;
+      /**
+       * @description The node's name; absent for this server
+       * @example Remote
+       */
+      name?: string;
+      /**
+       * @description Transcode node; absent for this server
+       * @example 3
+       */
+      node_id?: string;
+      /**
+       * @description The place takes work now
+       * @example true
+       */
+      online: boolean;
+    };
+    AdminOnScreenQueued: {
+      /**
+       * Format: int64
+       * @example 2
+       */
+      queued: number;
+    };
+    AdminOnScreenSettings: {
+      /** @description Libraries to analyse; empty turns the analysis off */
+      library_ids: string[];
+      /**
+       * @description Analyse on this server
+       * @example false
+       */
+      local: boolean;
+      /** @description Transcode nodes to analyse on */
+      node_ids: string[];
+    };
+    AdminOnScreenStatus: {
+      /** @description Files that failed last; never null */
+      failed: components["schemas"]["AdminOnScreenFile"][];
+      /** @description Movie, TV and mixed libraries; never null */
+      libraries: components["schemas"]["AdminOnScreenLibrary"][];
+      /** @description This server first, then every transcode node; never null */
+      places: components["schemas"]["AdminOnScreenPlace"][];
+      /** @description Files finished last; never null */
+      recent: components["schemas"]["AdminOnScreenFile"][];
+      /** @description Files being analysed; never null */
+      running: components["schemas"]["AdminOnScreenFile"][];
+    };
     AdminOperationalLog: {
       attrs?: {
         [key: string]: unknown;
@@ -31198,6 +31656,17 @@ export interface components {
        * @example false
        */
       send_email?: boolean;
+    };
+    AdminSMTPSettingsResponse: {
+      enabled: boolean;
+      from_address?: string;
+      from_name?: string;
+      host?: string;
+      password?: string;
+      /** Format: int64 */
+      port?: number;
+      security?: string;
+      username?: string;
     };
     AdminSplitAmbiguousHistory: {
       profile_id: string;
@@ -45178,6 +45647,47 @@ export interface components {
       setting?: components["schemas"]["SettingSpec"];
       title?: string;
     };
+    OnScreenPerson: {
+      /**
+       * @description Who they play
+       * @example Walter Burns
+       */
+      character?: string;
+      /**
+       * @description Person identifier; absent when the person has since been removed
+       * @example 1204
+       */
+      id?: string;
+      /** @example Cary Grant */
+      name: string;
+      /**
+       * @description Their photo; may be relative to the server
+       * @example /artwork/people/1204/w300.jpg
+       */
+      photo_url?: string;
+    };
+    OnScreenSegment: {
+      /**
+       * Format: double
+       * @description Seconds from the start of the file, exclusive
+       * @example 341
+       */
+      end: number;
+      /**
+       * @description Positions in people; never empty
+       * @example [
+       *       0,
+       *       2
+       *     ]
+       */
+      people: number[];
+      /**
+       * Format: double
+       * @description Seconds from the start of the file
+       * @example 312.5
+       */
+      start: number;
+    };
     OutputContextV3: {
       audio_passthrough?: components["schemas"]["AudioPassthroughV3"];
       current_sink?: string;
@@ -45857,6 +46367,207 @@ export interface components {
       person_id: string;
       /** @enum {string} */
       status: "queued";
+    };
+    PhotoAlbum: {
+      /**
+       * Format: int64
+       * @description Assets in the album and the albums inside it
+       * @example 214
+       */
+      count: number;
+      /**
+       * @description Album identifier
+       * @example L2RhdGEvcGhvdG9zADIwMjQvV2FrYWNqZQ
+       */
+      id: string;
+      /**
+       * @description Folder name
+       * @example Wakacje
+       */
+      name: string;
+      /**
+       * @description Wall clock of the newest asset
+       * @example 2024-07-21T10:02:11
+       */
+      newest?: string;
+      /**
+       * @description Wall clock of the oldest asset
+       * @example 2024-07-13T08:15:40
+       */
+      oldest?: string;
+      /**
+       * @description Signed URL of the cover's thumbnail
+       * @example /api/v2/photos/assets/42/thumbnail?v=1&exp=1767225600&sig=ab12
+       */
+      thumbnail_url?: string;
+    };
+    PhotoAlbums: {
+      /** @description Albums, newest first; empty, never null */
+      albums: components["schemas"]["PhotoAlbum"][];
+      /**
+       * @description Name of the parent album; the library's top level has none
+       * @example 2024
+       */
+      name: string;
+    };
+    PhotoAsset: {
+      /**
+       * @description The album (folder) that holds the asset
+       * @example L2RhdGEvcGhvdG9zADIwMjQvV2FrYWNqZQ
+       */
+      album_id: string;
+      /**
+       * @description Name of that folder
+       * @example Wakacje
+       */
+      album_name: string;
+      /**
+       * @description Whether a browser shows the original as an image as is (false for HEIC, TIFF and videos)
+       * @example false
+       */
+      browser_image: boolean;
+      /**
+       * @description Camera make and model
+       * @example Apple iPhone 15 Pro
+       */
+      camera?: string;
+      /**
+       * Format: int64
+       * @description Length of the video, or of a Live Photo's motion; 0 for a still or when unknown
+       * @example 2870
+       */
+      duration_ms: number;
+      /**
+       * @description Exposure time
+       * @example 1/120
+       */
+      exposure?: string;
+      /**
+       * Format: float
+       * @description Aperture f-number
+       * @example 1.8
+       */
+      f_number?: number;
+      /**
+       * @description Name of the original file
+       * @example IMG_0042.HEIC
+       */
+      file_name: string;
+      /**
+       * Format: int64
+       * @description Size of the original file in bytes
+       * @example 2483021
+       */
+      file_size: number;
+      /**
+       * Format: float
+       * @description Focal length in millimetres
+       * @example 6.9
+       */
+      focal_length?: number;
+      /**
+       * Format: int64
+       * @description Upright height in pixels; 0 when unknown
+       * @example 3024
+       */
+      height: number;
+      /**
+       * @description Asset identifier
+       * @example 42
+       */
+      id: string;
+      /**
+       * Format: int64
+       * @description ISO speed
+       * @example 64
+       */
+      iso?: number;
+      /**
+       * @description photo; video; live: a still with a paired Live Photo video; motion: a still with an embedded Motion Photo video
+       * @example live
+       * @enum {string}
+       */
+      kind: "photo" | "video" | "live" | "motion";
+      /**
+       * Format: double
+       * @description Where it was taken, decimal degrees
+       * @example 52.2297
+       */
+      latitude?: number;
+      /**
+       * @description Photo library
+       * @example 7
+       */
+      library_id: string;
+      /**
+       * Format: double
+       * @description Where it was taken, decimal degrees
+       * @example 21.0122
+       */
+      longitude?: number;
+      /**
+       * @description Media type of the original file
+       * @example image/heic
+       */
+      mime: string;
+      /**
+       * @description Signed URL of the original file; add download=1 to download it
+       * @example /api/v2/photos/assets/42/original?v=1&exp=1767225600&sig=ab12
+       */
+      original_url: string;
+      /**
+       * @description Signed URL of a JPEG at most 2160 px on its long side, for full-screen viewing
+       * @example /api/v2/photos/assets/42/preview?v=1&exp=1767225600&sig=ab12
+       */
+      preview_url: string;
+      /**
+       * @description When it was taken, as the camera's wall clock (no zone): EXIF date, video creation time, else the file's modification time
+       * @example 2024-07-14T18:32:05
+       */
+      taken_at: string;
+      /**
+       * @description Signed URL of a JPEG at most 512 px on its long side
+       * @example /api/v2/photos/assets/42/thumbnail?v=1&exp=1767225600&sig=ab12
+       */
+      thumbnail_url: string;
+      /**
+       * @description Signed URL of the video with byte ranges: the video itself, a Live Photo's paired video, or a Motion Photo's embedded MP4. Absent for a plain photo
+       * @example /api/v2/photos/assets/42/video?v=1&exp=1767225600&sig=ab12
+       */
+      video_url?: string;
+      /**
+       * Format: int64
+       * @description Upright width in pixels; 0 when unknown
+       * @example 4032
+       */
+      width: number;
+    };
+    PhotoMonth: {
+      /**
+       * Format: int64
+       * @example 318
+       */
+      count: number;
+      /**
+       * Format: int64
+       * @example 7
+       */
+      month: number;
+      /**
+       * Format: int64
+       * @example 2024
+       */
+      year: number;
+    };
+    PhotoMonths: {
+      /** @description Months with assets, newest first; empty, never null */
+      months: components["schemas"]["PhotoMonth"][];
+    };
+    PhotoTimeline: {
+      /** @description Assets, newest first; empty, never null */
+      items: components["schemas"]["PhotoAsset"][];
+      /** @description Cursor of the next page; absent on the last */
+      next_cursor?: string;
     };
     PlaybackAccepted: {
       is_paused: boolean;
@@ -53316,6 +54027,17 @@ export interface components {
        * @example 0
        */
       start_seconds: number;
+    };
+    WatchOnScreen: {
+      /**
+       * @description Opaque identifier
+       * @example 42
+       */
+      file_id: string;
+      /** @description Everyone the segments name; empty, never null */
+      people: components["schemas"]["OnScreenPerson"][];
+      /** @description In order and apart; nobody is known to be on screen between them. Empty, never null */
+      segments: components["schemas"]["OnScreenSegment"][];
     };
     WatchPartyPreparationV3: {
       room_id: string;
@@ -74000,6 +74722,113 @@ export interface operations {
       };
     };
   };
+  getAdminSMTPSettings: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          "Cache-Control"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminSMTPSettingsResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
   sendAdminTestEmail: {
     parameters: {
       query?: never;
@@ -84689,6 +85518,224 @@ export interface operations {
       };
     };
   };
+  getAdminItemOnScreen: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Movie or episode */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminOnScreenItem"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  analyzeAdminItemOnScreen: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Movie or episode */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminOnScreenQueued"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
   redetectAdminEpisodeIntro: {
     parameters: {
       query?: never;
@@ -94779,6 +95826,604 @@ export interface operations {
       };
       /** @description Not Acceptable */
       406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  getAdminOnScreen: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminOnScreenStatus"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  listAdminOnScreenGroups: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Media file */
+        file_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminOnScreenGroups"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  correctAdminOnScreenGroup: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Media file */
+        file_id: string;
+        /** @description Group number */
+        group: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminOnScreenCorrection"];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Request Timeout */
+      408: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  retryAdminOnScreen: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminOnScreenQueued"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  updateAdminOnScreen: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Optional. When present, it must name the authenticated account's primary profile; an absent header is accepted. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AdminOnScreenSettings"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AdminOnScreenStatus"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Request Timeout */
+      408: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Request Entity Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
         headers: {
           [name: string]: unknown;
         };
@@ -187109,6 +188754,663 @@ export interface operations {
       };
     };
   };
+  getPhotoAsset: {
+    parameters: {
+      query?: never;
+      header: {
+        /** @description The household profile acting for this request; it must belong to the authenticated account. */
+        "X-Profile-Id": string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Asset identifier */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PhotoAsset"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  readPhotoAssetFile: {
+    parameters: {
+      query: {
+        download?: "1";
+        exp: number;
+        sig: string;
+        v: number;
+      };
+      header?: {
+        "If-Modified-Since"?: string;
+        "If-None-Match"?: string;
+        "If-Range"?: string;
+        Range?: string;
+      };
+      path: {
+        id: string;
+        variant: "thumbnail" | "preview" | "original" | "video";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The asset's bytes */
+      200: {
+        headers: {
+          "Accept-Ranges"?: string;
+          "Cache-Control"?: string;
+          "Content-Disposition"?: string;
+          "Content-Length"?: string;
+          "Content-Range"?: string;
+          ETag?: string;
+          "Last-Modified"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/octet-stream": string;
+          "image/heic": string;
+          "image/jpeg": string;
+          "image/png": string;
+          "image/webp": string;
+          "video/mp4": string;
+        };
+      };
+      /** @description The requested byte range */
+      206: {
+        headers: {
+          "Accept-Ranges"?: string;
+          "Cache-Control"?: string;
+          "Content-Disposition"?: string;
+          "Content-Length"?: string;
+          "Content-Range"?: string;
+          ETag?: string;
+          "Last-Modified"?: string;
+          [name: string]: unknown;
+        };
+        content: {
+          "application/octet-stream": string;
+          "image/heic": string;
+          "image/jpeg": string;
+          "image/png": string;
+          "image/webp": string;
+          "video/mp4": string;
+        };
+      };
+      /** @description Not modified */
+      304: {
+        headers: {
+          "Accept-Ranges"?: string;
+          "Cache-Control"?: string;
+          "Content-Disposition"?: string;
+          "Content-Length"?: string;
+          "Content-Range"?: string;
+          ETag?: string;
+          "Last-Modified"?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Asset not found, changed since the URL was made, or the signature is invalid or expired */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested range not satisfiable */
+      416: {
+        headers: {
+          "Accept-Ranges"?: string;
+          "Cache-Control"?: string;
+          "Content-Disposition"?: string;
+          "Content-Length"?: string;
+          "Content-Range"?: string;
+          ETag?: string;
+          "Last-Modified"?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  headPhotoAssetFile: {
+    parameters: {
+      query: {
+        download?: "1";
+        exp: number;
+        sig: string;
+        v: number;
+      };
+      header?: {
+        "If-Modified-Since"?: string;
+        "If-None-Match"?: string;
+        "If-Range"?: string;
+        Range?: string;
+      };
+      path: {
+        id: string;
+        variant: "thumbnail" | "preview" | "original" | "video";
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description The asset's bytes */
+      200: {
+        headers: {
+          "Accept-Ranges"?: string;
+          "Cache-Control"?: string;
+          "Content-Disposition"?: string;
+          "Content-Length"?: string;
+          "Content-Range"?: string;
+          ETag?: string;
+          "Last-Modified"?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description The requested byte range */
+      206: {
+        headers: {
+          "Accept-Ranges"?: string;
+          "Cache-Control"?: string;
+          "Content-Disposition"?: string;
+          "Content-Length"?: string;
+          "Content-Range"?: string;
+          ETag?: string;
+          "Last-Modified"?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Not modified */
+      304: {
+        headers: {
+          "Accept-Ranges"?: string;
+          "Cache-Control"?: string;
+          "Content-Disposition"?: string;
+          "Content-Length"?: string;
+          "Content-Range"?: string;
+          ETag?: string;
+          "Last-Modified"?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Asset not found, changed since the URL was made, or the signature is invalid or expired */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Requested range not satisfiable */
+      416: {
+        headers: {
+          "Accept-Ranges"?: string;
+          "Cache-Control"?: string;
+          "Content-Disposition"?: string;
+          "Content-Length"?: string;
+          "Content-Range"?: string;
+          ETag?: string;
+          "Last-Modified"?: string;
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  listPhotoAlbums: {
+    parameters: {
+      query?: {
+        /** @description List the albums inside this one; absent lists the top level */
+        parent?: string;
+      };
+      header: {
+        /** @description The household profile acting for this request; it must belong to the authenticated account. */
+        "X-Profile-Id": string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Photo library */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PhotoAlbums"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  listPhotoMonths: {
+    parameters: {
+      query?: {
+        /** @description Count only photos, only videos, or only Live and Motion Photos */
+        kind?: "photo" | "video" | "motion";
+      };
+      header: {
+        /** @description The household profile acting for this request; it must belong to the authenticated account. */
+        "X-Profile-Id": string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Photo library */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PhotoMonths"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  listPhotoTimeline: {
+    parameters: {
+      query?: {
+        /** @description Only the assets directly in this album */
+        album?: string;
+        /** @description next_cursor of the previous page */
+        cursor?: string;
+        /** @description Only photos, only videos, or only Live and Motion Photos */
+        kind?: "photo" | "video" | "motion";
+        /** @description Page size; default 200 */
+        limit?: number;
+      };
+      header: {
+        /** @description The household profile acting for this request; it must belong to the authenticated account. */
+        "X-Profile-Id": string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+      };
+      path: {
+        /** @description Photo library */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PhotoTimeline"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
   stopPlayback: {
     parameters: {
       query?: never;
@@ -216636,6 +218938,120 @@ export interface operations {
       };
       /** @description Conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+    };
+  };
+  getWatchOnScreen: {
+    parameters: {
+      query: {
+        /** @description The file being played, one of the item's versions */
+        file_id: string;
+      };
+      header?: {
+        /** @description Optional while no profile on the authenticated account is PIN-protected or access-restricted (content-rating, advisory-age or library limits). Otherwise it is required: a request without it, or with an empty value, is refused with 422 validation_failed at header.x-profile-id. An API key, on an operation that admits one, is not held to this: a profile key's binding supplies the header and refuses any other profile, and an account key may name any profile on its account without X-Profile-Token, or send no header and act with the account's own access rather than one profile's limits and state. When present, it must name a profile of the authenticated account. */
+        "X-Profile-Id"?: string;
+        /** @description Verification proof for a PIN-locked profile, issued by POST /api/v2/profiles/{id}/verify-pin; required only when the declared profile is locked */
+        "X-Profile-Token"?: string;
+        /** @description Client device identifier */
+        "X-Silo-Device-Id"?: string;
+      };
+      path: {
+        /** @description Movie or episode */
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WatchOnScreen"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["Problem"];
+        };
+      };
+      /** @description Not Acceptable */
+      406: {
         headers: {
           [name: string]: unknown;
         };

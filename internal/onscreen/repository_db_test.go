@@ -47,7 +47,7 @@ func TestRepositoryLifecycleDB(t *testing.T) {
 	exec(`INSERT INTO media_items (content_id, type, title) VALUES ($1, 'series', 'Show')`, series)
 	exec(`INSERT INTO episodes (content_id, series_id, season_number, episode_number, title) VALUES ($1, $2, 1, 2, 'Two')`, episode, series)
 	exec(`INSERT INTO people (id, name, photo_path) VALUES ($1, $2, 'people/a/original.jpg')`, person, "Ada "+sfx)
-	exec(`INSERT INTO item_people (content_id, person_id, kind, "character", sort_order) VALUES ($1, $2, 1, 'Queen', 0)`, series, person)
+	exec(`INSERT INTO item_people (id, content_id, person_id, kind, "character", sort_order) VALUES ($2, $1, $2, 1, 'Queen', 0)`, series, person)
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO media_files (media_folder_id, file_path, content_id, episode_id, season_number, episode_number, file_size, duration, video_tracks, intro_start, intro_end)
 		VALUES ($1, $2, $3, $4, 1, 2, 1000, 1200, '[{"codec":"h264"}]', 5, 25) RETURNING id`,
