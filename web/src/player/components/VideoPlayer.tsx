@@ -134,6 +134,7 @@ import type {
   PlayerBackdrop,
   PlayerReturnTarget,
 } from "../types";
+import { OnScreenPanel } from "@/klos/onscreen/OnScreenPanel";
 import type { PlayerTrickplay } from "../trickplay";
 import type { WatchPlaybackStartInput } from "@/pages/watchRouteHelpers";
 import type { FailureV3, PlanV3, SubtitleInventoryItemV3 } from "../protocol-v3";
@@ -6816,6 +6817,25 @@ export function VideoPlayer({
       {companion.panel}
       {companion.chip}
       {companion.card}
+      {/* Kłos: who is on screen, while paused. */}
+      {!isDetached && !live && (
+        <OnScreenPanel
+          itemId={companionContentId}
+          fileId={activeFileId}
+          position={currentTime}
+          paused={!playing && isPlayerReady}
+          hidden={
+            companion.open ||
+            watchTogetherRoomActive ||
+            markerEditor.editing ||
+            isPostrollVisible ||
+            showPlaybackInfo ||
+            showConnectionCard ||
+            hasEnded ||
+            error !== null
+          }
+        />
+      )}
 
       {!isDetached &&
         live?.renderOverlay?.({

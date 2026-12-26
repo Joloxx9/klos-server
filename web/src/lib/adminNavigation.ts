@@ -52,6 +52,7 @@ import type { LucideIcon } from "lucide-react";
 import type { PluginInstallation } from "@/api/types";
 import type { SettingsSearchGroup, SettingsSearchItem } from "@/components/settings/settingsSearch";
 import { t, type MessageKey } from "@/i18n";
+import { onScreenNavItem } from "@/klos/onscreen/nav";
 import {
   ADMIN_SETTINGS_NAV,
   adminSettingsHref,
@@ -608,6 +609,7 @@ export const ADMIN_NAV_SECTIONS: AdminNavSection[] = [
       navPage(PAGES.playbackHistory, "web.admin.shell.nav.item.history"),
       navPage(PAGES.markers, "web.admin.shell.nav.item.skipMarkers"),
       navPage(PAGES.nodes),
+      onScreenNavItem,
       settingsPage("playback", SETTINGS),
     ]),
     TV_ADMIN_TOPIC,

@@ -8,7 +8,7 @@ name: klos-check
 on:
   push:
     branches: [main]
-    paths: ["**/*.go", "web/src/**", "go.mod", "go.sum", "migrations/**", "contracts/**", "engines/**", ".github/workflows/klos-check.yml"]
+    paths: ["**/*.go", "web/src/**", "go.mod", "go.sum", "migrations/**", "contracts/**", "engines/**", "fork/**", ".github/workflows/klos-check.yml"]
   pull_request:
   workflow_dispatch:
 

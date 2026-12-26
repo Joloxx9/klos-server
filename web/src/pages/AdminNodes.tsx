@@ -108,6 +108,7 @@ import {
 import { NodeRoutingSettings } from "@/pages/admin-settings/NodeRoutingSettings";
 import { AddMacNode, type AddMacStage } from "@/components/admin/nodes/AddMacNode";
 import { ChoiceOption } from "@/components/ChoiceOption";
+import { OnScreenPlaces } from "@/klos/onscreen/OnScreenPlaces";
 import { NodePathMappings } from "@/components/admin/nodes/NodePathMappings";
 import {
   isIncompleteNodePathMapping,
@@ -1957,6 +1958,9 @@ export default function AdminNodes() {
           </div>
         }
       />
+
+      {/* Kłos: which nodes work out who is on screen. */}
+      <OnScreenPlaces titled />
 
       <section aria-labelledby="node-routing-heading" className="max-w-3xl space-y-3">
         <h2 id="node-routing-heading" className="text-lg font-semibold">

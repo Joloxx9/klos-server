@@ -158,6 +158,8 @@ const AdminSettingsLayout = lazyWithExtraMessages(
   () => import("@/pages/admin-settings/AdminSettingsLayout"),
 );
 const AdminNodes = lazyWithExtraMessages(() => import("@/pages/AdminNodes"));
+// Kłos: who is on screen (src/klos/onscreen).
+const AdminOnScreen = lazyWithExtraMessages(() => import("@/klos/onscreen/AdminOnScreen"));
 const AdminDownloads = lazyWithExtraMessages(() => import("@/pages/AdminDownloads"));
 const AdminHomeRows = lazyWithExtraMessages(() => import("@/pages/AdminHomeRows"));
 const AdminRequestDiscover = lazyWithExtraMessages(() => import("@/pages/AdminRequestDiscover"));
@@ -753,6 +755,7 @@ function AppRoutes() {
                   <Route path="devices" element={<AdminDevices />} />
                   <Route path="devices/:userId/:deviceId" element={<AdminDevices />} />
                   <Route path="nodes" element={<AdminNodes />} />
+                  <Route path="onscreen" element={<AdminOnScreen />} />
                   <Route path="downloads" element={<AdminDownloads />} />
                   <Route path="sections" element={<AdminHomeRows />} />
                   <Route path="home-rows" element={<LegacyAdminHomeRowsRedirect />} />
