@@ -149182,7 +149182,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["Problem"];
         };
       };
-      /** @description Too Many Requests */
+      /** @description The account has reached its download limits; retry after Retry-After seconds. */
       429: {
         headers: {
           [name: string]: unknown;
@@ -149575,7 +149575,7 @@ export interface operations {
           "application/problem+json": components["schemas"]["Problem"];
         };
       };
-      /** @description Too Many Requests */
+      /** @description The account has reached its download limits; retry after Retry-After seconds. */
       429: {
         headers: {
           [name: string]: unknown;
