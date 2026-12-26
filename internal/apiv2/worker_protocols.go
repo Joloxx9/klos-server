@@ -42,6 +42,7 @@ func describeWorkerProtocols() workerProtocolRegistry {
 	operations = append(operations, transcodenode.ProtocolChapterExtraction(schemas))
 	operations = append(operations, transcodenode.ProtocolTrickplayExtraction(schemas))
 	operations = append(operations, transcodenode.ProtocolMediaSample(schemas))
+	operations = append(operations, transcodenode.ProtocolOnScreen(schemas))
 	operations = append(operations, transcodenode.ProtocolArtifacts()...)
 	operations = append(operations, proxy.ProtocolSubtitles(schemas)...)
 	operations = append(operations, transcodenode.ProtocolSegmentAcknowledgement())

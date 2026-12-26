@@ -1265,6 +1265,7 @@ func (s *Server) router() chi.Router {
 		r.Get("/identify", s.handleIdentify) // nodeauth.IdentifyPath
 		r.Post("/chapter-thumbnails/extract", s.handleChapterThumbnailExtract)
 		r.Post("/trickplay/extract", s.handleTrickplayExtract)
+		r.Post("/klos/onscreen/analyze", s.handleOnScreenAnalyze) // onscreen.NodePath
 		r.Post("/media-samples/run", s.handleMediaSample) // mediasample.RemotePath
 		r.Post("/downloads/prepare", s.handleDownloadPrepare)
 		r.Get("/downloads/prepare/{artifact_id}/progress", s.handleDownloadPrepareProgress)
@@ -1844,6 +1845,7 @@ func (s *Server) buildCapabilitySnapshotLocked(ctx context.Context) (playback.HW
 		playback.TransportFeatureTrickplayExtractV1, playback.TransportFeatureTrickplayExtractV2,
 		playback.TransportFeatureHLSSubtitleRenditionV1, playback.TransportFeatureHLSRemuxSubtitleRenditionV1,
 		playback.TransportFeatureHLSOnDemandSubtitleRenditionsV1, playback.TransportFeatureAudiobookHLSV1)
+	info.TransportFeatures = append(info.TransportFeatures, klosTransportFeatures()...)
 	info.CapabilityHash = playback.ComputeCapabilityHash(info)
 	return info, toneMapDevice, nil
 }

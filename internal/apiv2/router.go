@@ -365,6 +365,8 @@ type Dependencies struct {
 	RateLimit func(http.Handler) http.Handler
 	// Photos is the Kłos photo library (internal/photos).
 	Photos *photos.Service
+	// OnScreen is the Kłos on-screen analysis (internal/onscreen).
+	OnScreen *KlosOnScreen
 
 	// CursorSecret keys pagination cursors. It must be shared by every replica
 	// (the JWT secret is); empty means a per-process random key.

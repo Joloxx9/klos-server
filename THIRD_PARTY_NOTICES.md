@@ -18,6 +18,16 @@ To rebuild that stage alone, run `docker build --target libvips .`.
 This product includes Radiance software (http://radsite.lbl.gov/) developed
 by the Lawrence Berkeley National Laboratory (http://www.lbl.gov/).
 
+## jellyfin-xray
+
+The on-screen analysis engine in `engines/onscreen` contains code from
+[jellyfin-xray](https://github.com/jobinlawrance/jellyfin-xray), changed for
+Kłos and licensed under the GNU GPL version 3. Its licence is in
+`engines/onscreen/LICENSE` and in the server images at
+`/usr/local/lib/klos-onscreen/LICENSE`. The InsightFace `buffalo_l` models it
+downloads on first use are for non-commercial use only and are not part of the
+images.
+
 ## dovi_tool
 
 The Dolby Vision metadata conversion in `internal/playback/dovirpu` is a Go port

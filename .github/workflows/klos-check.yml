@@ -8,7 +8,7 @@ name: klos-check
 on:
   push:
     branches: [main]
-    paths: ["**/*.go", "web/src/**", "go.mod", "go.sum", "migrations/**", "contracts/**", ".github/workflows/klos-check.yml"]
+    paths: ["**/*.go", "web/src/**", "go.mod", "go.sum", "migrations/**", "contracts/**", "engines/**", ".github/workflows/klos-check.yml"]
   pull_request:
   workflow_dispatch:
 
@@ -47,6 +47,34 @@ jobs:
         # Fails when an upstream change moved something the brand edits.
         run: fork/apply-brand.sh
 
+  onscreen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish the engine
+        run: dotnet publish engines/onscreen/Klos.OnScreen/Klos.OnScreen.csproj -c Release -o "$RUNNER_TEMP/engine"
+      - name: Refuse to run without an Intel GPU
+        run: |
+          ls -la "$RUNNER_TEMP/engine"
+          job() {
+            jq -nc --arg dir "$RUNNER_TEMP/data" --arg device "$1" '{input:"/dev/null",ffmpeg:"/bin/true",ffprobe:"/bin/true",device:$device,directory:$dir,cast:[]}'
+          }
+          job /dev/dri/none > none.json
+          # Gets past the device check, so the models and Intel's provider are
+          # downloaded, checked and loaded before the GPU turns out missing.
+          job /dev/null > null.json
+          for file in none.json null.json; do
+            answer=$("$RUNNER_TEMP/engine/klos-onscreen" < "$file" || true)
+            echo "$answer"
+            tail -n1 <<<"$answer" | jq -e '.error.reason == "gpu_unavailable"'
+          done
+
   go:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -67,12 +95,14 @@ jobs:
           mkdir -p web/dist && touch web/dist/index.html
           go build ./...
       - name: Vet changed Kłos packages
-        run: go vet ./internal/photos/... ./internal/librarykind/...
+        run: go vet ./internal/photos/... ./internal/librarykind/... ./internal/onscreen/... ./internal/transcodenode/... ./internal/apiv2/... ./cmd/silo/...
+      - name: Build the macOS node
+        run: CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -tags silo_node -o /dev/null ./cmd/silo/
       - name: Compile every test package
         # Catches tests that a fork patch or an upstream merge left broken.
         run: go test -count=1 -run '^$' ./...
       - name: Test Kłos packages
-        run: go test ./internal/photos/... ./internal/librarykind/... ./internal/scantrigger/... ./internal/backup/... -run . -count=1
+        run: go test ./internal/photos/... ./internal/librarykind/... ./internal/scantrigger/... ./internal/backup/... ./internal/onscreen/... ./internal/transcodenode/... ./internal/api/middleware/... -run . -count=1
       - name: Regenerate the API v2 document
         run: |
           go run ./cmd/apiv2-openapi -out contracts/api/v2/openapi.json

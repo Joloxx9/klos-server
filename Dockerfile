@@ -93,6 +93,17 @@ RUN --network=none CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -tags silo_no
 FROM scratch AS node_darwin_dist
 COPY --from=node_darwin /silo-darwin-arm64 /silo-darwin-arm64
 
+# Kłos: the engine that works out who is on screen (engines/onscreen). It only
+# runs on an Intel GPU, so it exists for amd64 alone; elsewhere the directory
+# stays empty and the server offers no analysis.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0 AS onscreen
+ARG TARGETARCH
+WORKDIR /engine
+COPY engines/onscreen/ ./
+RUN mkdir -p /out && if [ "${TARGETARCH:-amd64}" = "amd64" ]; then \
+      dotnet publish Klos.OnScreen/Klos.OnScreen.csproj -c Release -o /out && cp LICENSE /out/; \
+    fi
+
 # Everything the runtime needs that a commit rarely changes. The stages after it
 # add only this commit's files, so a build reuses these layers and an update
 # downloads only what changed. CI passes the date as DEPS_DATE, which rebuilds
@@ -353,6 +364,7 @@ FROM omnibus_deps AS omnibus
 # image needs none of them. It does not follow symlinks in a destination path.
 COPY --link omnibus/rootfs/ /
 COPY --link --from=silo_dist /silo /usr/local/bin/silo
+COPY --link --from=onscreen /out/ /usr/local/lib/klos-onscreen/
 # Not run here: a Mac copies it out to run a transcode node with VideoToolbox.
 COPY --link --chmod=0755 --from=node_darwin_dist /silo-darwin-arm64 /usr/share/silo/nodes/silo-darwin-arm64
 ENV PATH="/usr/lib/postgresql/${PG_MAJOR}/bin:${PATH}" \
@@ -371,6 +383,7 @@ ENTRYPOINT ["/init"]
 # Silo without the bundled services, and the default target of a local build.
 FROM runtime_deps AS runtime
 COPY --link --from=silo_dist /silo /usr/local/bin/silo
+COPY --link --from=onscreen /out/ /usr/local/lib/klos-onscreen/
 # Not run here: a Mac copies it out to run a transcode node with VideoToolbox.
 COPY --link --chmod=0755 --from=node_darwin_dist /silo-darwin-arm64 /usr/share/silo/nodes/silo-darwin-arm64
 ENTRYPOINT ["silo"]

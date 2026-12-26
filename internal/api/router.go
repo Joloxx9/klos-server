@@ -81,6 +81,7 @@ import (
 	"github.com/Silo-Server/silo-server/internal/nodesource"
 	"github.com/Silo-Server/silo-server/internal/notifications"
 	"github.com/Silo-Server/silo-server/internal/onboarding"
+	"github.com/Silo-Server/silo-server/internal/onscreen"
 	"github.com/Silo-Server/silo-server/internal/opslog"
 	"github.com/Silo-Server/silo-server/internal/overlays"
 	"github.com/Silo-Server/silo-server/internal/passwordreset"
@@ -152,6 +153,8 @@ type ArtworkDelivery struct {
 type Dependencies struct {
 	// Photos is the Kłos photo library (internal/photos); nil disables it.
 	Photos *photos.Service
+	// OnScreen is the Kłos on-screen analysis (internal/onscreen); nil disables it.
+	OnScreen *onscreen.Service
 	// WorkQueues tells this process's background workers when their durable
 	// queues hold work; nil leaves each to poll its own.
 	WorkQueues        *workpoll.Poller
@@ -3154,6 +3157,11 @@ func newChiRouter(deps Dependencies) chi.Router {
 		v2deps.DownloadPrepareAgain = downloadSvc
 	}
 	v2deps.Photos = deps.Photos
+	if deps.OnScreen != nil && detailSvc != nil {
+		v2deps.OnScreen = &apiv2.KlosOnScreen{Service: deps.OnScreen, PhotoURL: func(ctx context.Context, path string) string {
+			return detailSvc.PresignImageURLs(ctx, []string{path}, artworkkey.ImageProfile, "medium")[path]
+		}}
+	}
 	if ebookReaderHandler != nil {
 		v2deps.EbookProgress = ebookReaderHandler
 		v2deps.EbookConfig = ebookReaderHandler

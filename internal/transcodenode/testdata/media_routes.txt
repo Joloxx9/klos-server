@@ -12,6 +12,7 @@ POST /downloads/prepare	non-media
 GET /downloads/prepare/{artifact_id}/progress	non-media
 GET /hw-capabilities	non-media
 GET /identify	non-media
+POST /klos/onscreen/analyze	non-media
 POST /live/start	non-media
 DELETE /live/{job_id}	non-media
 POST /live/{job_id}/feed	non-media
@@ -43,6 +44,7 @@ POST /downloads/prepare	non-media
 GET /downloads/prepare/{artifact_id}/progress	non-media
 GET /hw-capabilities	non-media
 GET /identify	non-media
+POST /klos/onscreen/analyze	non-media
 POST /live/start	non-media
 DELETE /live/{job_id}	non-media
 POST /live/{job_id}/feed	non-media

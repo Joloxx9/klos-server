@@ -69,7 +69,7 @@ jobs:
           platforms: linux/amd64
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_LC }}:latest
+            ${{ github.ref_name == 'main' && format('{0}/{1}:latest', env.REGISTRY, env.IMAGE_LC) || '' }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_LC }}:${{ github.sha }}
           build-args: |
             BUILD_REVISION=${{ github.sha }}
@@ -84,6 +84,15 @@ jobs:
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=klos-image-amd64
           cache-to: type=gha,scope=klos-image-amd64,mode=max
+
+      - name: Load the on-screen engine
+        # The runner has no Intel GPU, so the engine must say so, after loading
+        # its native libraries in the image it will run in.
+        run: |
+          answer=$(echo '{"input":"/dev/null","device":"/dev/null","directory":"/tmp/onscreen","cast":[]}' |
+            docker run --rm -i --entrypoint /usr/local/lib/klos-onscreen/klos-onscreen "${REGISTRY}/${IMAGE_LC}:${GITHUB_SHA}" || true)
+          echo "$answer"
+          tail -n1 <<<"$answer" | jq -e '.error.reason == "gpu_unavailable"'
 
       - name: Report the image
         run: |

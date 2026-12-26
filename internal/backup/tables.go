@@ -88,6 +88,7 @@ const tableIntroFingerprints = "media_intro_fingerprints"
 // restoredDataTables are the server's data: the library, catalog,
 // metadata, accounts and profiles with their data, and configuration.
 var restoredDataTables = strings.Fields(`
+	klos_onscreen_config
 	abs_bookmarks abs_ereader_devices abs_hidden_continue_series access_groups admin_dashboard_layouts admin_playback_history ai_usage_daily anime_ids
 	audiobook_chapter_overrides audiobook_series book_info_files autoscan_settings autoscan_sources client_diagnostic_reports custom_overlay_items custom_overlays dashboard_metric_daily
 	dashboard_node_egress_daily download_artifacts
@@ -128,7 +129,7 @@ var restoredDataTables = strings.Fields(`
 
 // serverStateTables describe the running server rather than its data.
 var serverStateTables = strings.Fields(`
-	photo_assets abs_author_counts_refresh admin_dashboard_layout_revisions attachment_bitrate_backfill_state audiobook_group_stats_refresh admin_jobs anime_ids_refresh backup_restore_items
+	photo_assets klos_onscreen_results abs_author_counts_refresh admin_dashboard_layout_revisions attachment_bitrate_backfill_state audiobook_group_stats_refresh admin_jobs anime_ids_refresh backup_restore_items
 	api_client_usage_hourly artwork_revision_gc_candidates artwork_revision_gc_dormant_cursor
 	audiobook_item_file_stats autoscan_events autoscan_webhook_deliveries blob_gc_queue
 	catalog_item_change_drain catalog_item_change_events catalog_search_index_state

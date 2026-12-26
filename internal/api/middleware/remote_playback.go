@@ -37,7 +37,7 @@ var remotePlaybackRoutes = []scopeRoute{
 	{http.MethodPost, regexp.MustCompile(`^/api/v2/playback/sessions/[^/]+/control/ws-ticket$`)},
 	{http.MethodGet, regexp.MustCompile(`^/api/v2/stream/[^/]+(/subtitles/[^/]+(/fonts)?)?$`)},
 	{http.MethodHead, regexp.MustCompile(`^/api/v2/stream/[^/]+(/subtitles/[^/]+)?$`)},
-	{http.MethodGet, regexp.MustCompile(`^/api/v2/watch/[^/]+(/trickplay)?$`)},
+	{http.MethodGet, regexp.MustCompile(`^/api/v2/watch/[^/]+(/trickplay|/onscreen)?$`)},
 	{http.MethodGet, regexp.MustCompile(`^/api/v2/markers/(items|files)/[^/]+$`)},
 	{http.MethodGet, regexp.MustCompile(`^/api/v2/sync/progress/(capabilities|snapshots/[^/]+)$`)},
 	{http.MethodPost, regexp.MustCompile(`^/api/v2/sync/progress(/snapshots)?$`)},
