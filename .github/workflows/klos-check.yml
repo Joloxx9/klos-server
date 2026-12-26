@@ -43,6 +43,9 @@ jobs:
       - name: Lint Kłos files
         working-directory: web
         run: npx eslint src/klos
+      - name: Apply the Kłos brand
+        # Fails when an upstream change moved something the brand edits.
+        run: fork/apply-brand.sh
 
   go:
     runs-on: ubuntu-latest

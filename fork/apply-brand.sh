@@ -45,9 +45,12 @@ edit web/public/site.webmanifest 's/"(theme_color|background_color)": "#[0-9a-fA
 # emails come from. A name an administrator saved is kept.
 edit internal/config/admin_settings.go 's/("(?:branding\.server_name|jellyfin_compat\.server_name|email\.from_name)":\s*)"Silo"/$1"$ENV{APP_NAME}"/g'
 edit internal/config/db_loader.go 's/("jellyfin_compat\.server_name", )"Silo"/$1"$ENV{APP_NAME}"/'
-edit internal/config/config.go 's/(ServerName:\s*)"Silo"/$1"$ENV{APP_NAME}"/'
 edit internal/mail/mail.go 's/(cfg\.fromName = )"Silo"/$1"$ENV{APP_NAME}"/'
 edit internal/invitations/email.go 's/(product = )"Silo"/$1"$ENV{APP_NAME}"/'
+edit internal/passwordreset/email.go 's/(product = )"Silo"/$1"$ENV{APP_NAME}"/'
+edit internal/signinlinks/email.go 's/(product = )"Silo"/$1"$ENV{APP_NAME}"/'
+edit internal/branding/branding.go 's/(DefaultServerName\s*= )"Silo"/$1"$ENV{APP_NAME}"/'
+edit internal/notifications/server_channel_payload.go 's/(siloSenderName = )"Silo"/$1"$ENV{APP_NAME}"/'
 
 # Plugins: the built-in catalogs are the Kłos copies, and first-party plugin
 # IDs (still silo.*) install only from the Kłos copy of their repository,
