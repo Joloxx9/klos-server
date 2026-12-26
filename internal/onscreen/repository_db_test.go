@@ -32,7 +32,8 @@ func TestRepositoryLifecycleDB(t *testing.T) {
 		}
 	}
 	series, episode := "ons-series-"+sfx, "ons-episode-"+sfx
-	var library, file, person int
+	var library, file int
+	person := int(time.Now().UnixNano())
 	if err := pool.QueryRow(ctx, `INSERT INTO media_folders (type, name, enabled) VALUES ('series', $1, true) RETURNING id`, "ons-"+sfx).Scan(&library); err != nil {
 		t.Fatal(err)
 	}
@@ -45,9 +46,7 @@ func TestRepositoryLifecycleDB(t *testing.T) {
 	})
 	exec(`INSERT INTO media_items (content_id, type, title) VALUES ($1, 'series', 'Show')`, series)
 	exec(`INSERT INTO episodes (content_id, series_id, season_number, episode_number, title) VALUES ($1, $2, 1, 2, 'Two')`, episode, series)
-	if err := pool.QueryRow(ctx, `INSERT INTO people (name, photo_path) VALUES ($1, 'people/a/original.jpg') RETURNING id`, "Ada "+sfx).Scan(&person); err != nil {
-		t.Fatal(err)
-	}
+	exec(`INSERT INTO people (id, name, photo_path) VALUES ($1, $2, 'people/a/original.jpg')`, person, "Ada "+sfx)
 	exec(`INSERT INTO item_people (content_id, person_id, kind, "character", sort_order) VALUES ($1, $2, 1, 'Queen', 0)`, series, person)
 	if err := pool.QueryRow(ctx, `
 		INSERT INTO media_files (media_folder_id, file_path, content_id, episode_id, season_number, episode_number, file_size, duration, video_tracks, intro_start, intro_end)

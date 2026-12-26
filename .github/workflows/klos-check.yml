@@ -101,24 +101,25 @@ jobs:
       - name: Compile every test package
         # Catches tests that a fork patch or an upstream merge left broken.
         run: go test -count=1 -run '^$' ./...
-      - name: Test Kłos packages
-        run: go test ./internal/photos/... ./internal/librarykind/... ./internal/scantrigger/... ./internal/backup/... ./internal/onscreen/... ./internal/transcodenode/... ./internal/api/middleware/... -run . -count=1
-      - name: Regenerate the API v2 document
+      - name: Regenerate the API v2 document and the route inventory
         run: |
           go run ./cmd/apiv2-openapi -out contracts/api/v2/openapi.json
+          go run ./cmd/route-inventory -out contracts/api/v2/route-inventory.json
           if git diff --quiet -- contracts/; then
             echo "contracts unchanged"
           else
             git diff --stat -- contracts/
-            echo "::warning::contracts/api/v2/openapi.json drifted; see the openapi artifact"
+            echo "::warning::contracts/api/v2 drifted; commit the files of the contracts artifact"
           fi
-      - name: Upload the regenerated document
-        if: always()
+      - name: Upload the regenerated contracts
         uses: actions/upload-artifact@v4
         with:
-          name: openapi
-          path: contracts/api/v2/openapi.json
-          if-no-files-found: ignore
+          name: contracts
+          path: |
+            contracts/api/v2/openapi.json
+            contracts/api/v2/route-inventory.json
+      - name: Test Kłos packages
+        run: go test ./internal/photos/... ./internal/librarykind/... ./internal/scantrigger/... ./internal/backup/... ./internal/onscreen/... ./internal/transcodenode/... ./internal/api/middleware/... -run . -count=1
 
   db:
     runs-on: ubuntu-latest
