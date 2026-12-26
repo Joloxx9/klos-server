@@ -374,6 +374,7 @@ ENV PATH="/usr/lib/postgresql/${PG_MAJOR}/bin:${PATH}" \
     ENABLE_REDIS=false \
     ENABLE_MEILISEARCH=false \
     SILO_PLUGIN_CACHE_DIR=/config/silo/plugins \
+    KLOS_ONSCREEN_DIR=/config/silo/onscreen \
     S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0 \
     S6_BEHAVIOUR_IF_STAGE2_FAILS=2 \
     S6_VERBOSITY=1

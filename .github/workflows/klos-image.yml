@@ -66,6 +66,9 @@ jobs:
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
+          # The image upstream publishes: Silo with its own PostgreSQL, or a
+          # node when MODE is set. The default target has no database.
+          target: omnibus
           platforms: linux/amd64
           push: true
           tags: |
