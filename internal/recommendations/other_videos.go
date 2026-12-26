@@ -6,11 +6,11 @@ import (
 	"github.com/Silo-Server/silo-server/internal/catalog"
 )
 
-// applyRecommendationAccess applies the profile's library access and keeps
+// applyRecommendationAccess applies the profile's listed library access and keeps
 // items of Other videos libraries (private videos) out of every
 // recommendation candidate set.
 func applyRecommendationAccess(keyColumn string, filter catalog.AccessFilter, conditions *[]string, args *[]any, argIdx *int) {
-	catalog.ApplyLibraryAccessFilter(keyColumn, filter, conditions, args, argIdx)
+	catalog.ApplyListedLibraryAccessFilter(keyColumn, filter, conditions, args, argIdx)
 	*conditions = append(*conditions, catalog.NotOtherVideoItemWhere(keyColumn))
 }
 

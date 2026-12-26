@@ -3194,10 +3194,8 @@ func (r *FileRepository) markMissingWrittenBefore(ctx context.Context, id int, f
 // a removed membership's first-seen data: that waits for the replacement
 // file to claim it, or for the grace to end.
 //
-// Rows of an item that still exists without any library membership are kept
-// whatever their age: membership reconciliation runs first and deletes every
-// orphan it may, so such an item is held (catalog WithRemovalGrace) or
-// protected, and its orphan check on a later pass needs these rows to find it.
+// Reconciliation needs missing rows to revisit held or protected orphans.
+// A video retained for playback history no longer needs its expired files.
 //
 // Rows whose file_path lies at or under one of protectedRoots are never
 // deleted, no matter how long they have been missing: an unreachable library
@@ -3233,6 +3231,7 @@ func deleteMissingFiles(ctx context.Context, db fileQueryer, folderID int, grace
 			SELECT 1 FROM media_items mi
 			WHERE mi.content_id = mf.content_id
 			  AND NOT EXISTS (SELECT 1 FROM media_item_libraries mil WHERE mil.content_id = mi.content_id)
+			  AND NOT ` + catalog.HasVideoPlaybackSQL + `
 		  )`
 	args := []any{folderID, cutoff}
 	// Only a complete walk can abandon a pending move. A partial scan
@@ -4369,19 +4368,9 @@ func (r *FileRepository) BulkLinkEpisodesBySeries(ctx context.Context, seriesCon
 	return linked, nil
 }
 
-// FindContentIDByRootPath finds an existing linked content item for files under
+// findContentIDByRootPath finds an existing linked content item for files under
 // the same recognized root path within a media folder. If preferredType is
 // set, matches of that type sort first.
-func (r *FileRepository) FindContentIDByRootPath(ctx context.Context, folderID int, rootPath, preferredType string) (string, error) {
-	return findContentIDByRootPath(ctx, r.pool, folderID, rootPath, preferredType)
-}
-
-// FindContentIDByRootPathTx is FindContentIDByRootPath within the caller's
-// transaction.
-func (r *FileRepository) FindContentIDByRootPathTx(ctx context.Context, tx pgx.Tx, folderID int, rootPath, preferredType string) (string, error) {
-	return findContentIDByRootPath(ctx, tx, folderID, rootPath, preferredType)
-}
-
 func findContentIDByRootPath(ctx context.Context, queryer fileQueryer, folderID int, rootPath, preferredType string) (string, error) {
 	query := `SELECT mf.content_id
 		FROM media_files mf

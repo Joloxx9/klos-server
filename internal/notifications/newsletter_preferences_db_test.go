@@ -154,7 +154,12 @@ func TestNewsletterSendRetainsWindowUntilAcceptedDB(t *testing.T) {
  INSERT INTO media_folders(id,type,name) VALUES(1,'movies','Movies');
  INSERT INTO media_items(content_id,type,title) VALUES('newsletter-movie','movie','Example movie');
  INSERT INTO release_events(id,library_id,kind,item_id,available_at,dedupe_key,created_at)
- VALUES('newsletter-event',1,'movie','newsletter-movie',now()-interval '10 minutes','newsletter-movie',now()-interval '10 minutes');`)
+ VALUES('newsletter-event',1,'movie','newsletter-movie',now()-interval '10 minutes','newsletter-movie',now()-interval '10 minutes');
+ -- A plain videos library never reaches the newsletter, so one item is sent.
+ INSERT INTO media_folders(id,type,name,plain_videos) VALUES(2,'movies','Recordings',true);
+ INSERT INTO media_items(content_id,type,title) VALUES('local-recording','movie','Example recording');
+ INSERT INTO release_events(id,library_id,kind,item_id,available_at,dedupe_key,created_at)
+ VALUES('recording-event',2,'movie','local-recording',now()-interval '10 minutes','local-recording',now()-interval '10 minutes');`)
 	if err != nil {
 		t.Fatal(err)
 	}
