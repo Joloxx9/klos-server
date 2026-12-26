@@ -191,7 +191,7 @@ plus the winning row's own scope and identity members. A default winner has none
 members.
 
 A definition marked `admin_default` (today `ui.title_art`, `ui.next_up_mode`,
-`ui.next_up_new_releases_first` and the four subtitle settings `playback.subtitle_language`,
+`ui.next_up_new_releases_first`, `tv.live_buffer_seconds` and the four subtitle settings `playback.subtitle_language`,
 `playback.subtitle_mode`, `playback.show_forced_subtitles` and `playback.subtitle_appearance`) can have its default replaced for the
 whole server by an administrator. The value is stored as JSON text in the server setting
 `defaults.<key>` (for example `defaults.ui.title_art`), written through the admin settings API and
